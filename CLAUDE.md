@@ -87,6 +87,12 @@ Windows では premake の `build.bat` も使える（ゲームの ChronoSort �
 **MSBuild を直接叩かない。** 静音フラグを忘れると数千行出る。`build.bat` は成功時 0 行、
 失敗時はエラー行だけを返し、NuGet の復元も必要なときだけ自動で走る。
 
+Visual Studio は「C++ CMake tools」入りの版を選ぶ（SDL3・bgfx・シェーダーはビルドの途中で CMake を呼ぶ）。
+探し方は `Tools/premake/find-msbuild.cmd`・`find-cmake.cmd` の1か所にあり、ゲームの `build.bat` も同じものを呼ぶ。
+CMake が見つからないと `find-cmake.cmd : error TSUKINO0001` で止まる。ゲームの `build.bat` は毎回 premake を通し、
+エンジンの `.build` も書き換えるので、ゲームのビルドの後にエンジン単体を `build.bat` でビルドするときは、先に
+`vendor\premake5.exe vs2022` を通し直す。
+
 ソースファイルを新規追加したときだけ premake の再生成が要る（`open.bat`）。
 ドキュメント / マニフェスト生成は `generate-docs.bat`。
 
@@ -104,5 +110,42 @@ Windows では premake の `build.bat` も使える（ゲームの ChronoSort �
 「Prefab file not found」「Unknown component type written in Prefab」といった
 致命的な警告は、これが無いと完全に不可視になる。
 
+ゲーム（ChronoSort）のログは、ゲームのリポジトリの `Logs/ChronoSort.log`（追記される）。
+新しい実行の分だけを見るには、起動前の行数を覚えておいて、それより後を読む。
+
 一時的な調査ログも `Logs/` 配下に出すこと。デバッグ用の `ofstream` をカレント
 ディレクトリ直下に開くと、リポジトリを汚し `git diff` を膨らませる。
+
+## 調べるときの近道
+
+一時的な印（ログ）を入れて何度もビルドし直す前に、次を使う。
+
+- **描画の数**: `Renderer::GetFrameStats()` にパスごとのドロー数がある。影は `shadowDrawCalls`・
+  `shadowCasters`（影を落とす物）・`shadowCastersOutside`（どのカスケードにも入らなかった物）
+- **Debug はアセットをソースのフォルダから読む**（`TSUKINO_ENGINE_ROOT`）。Prefab や Tuning の JSON を直すだけなら
+  ビルドし直さずに、そのまま起動して確かめられる（Release は exe の隣へ写したものを読むので、ビルドが要る）
+- **画面の画像**: `Tools/Diagnostics/capture-window.ps1 -Exe <exe> -Cwd <作業フォルダ> -Out <png> [-Arg versus] [-Wait 30]`。
+  起動して待ち、窓を PrintWindow で撮って、プロセス ID で止める
+- **整形をまたいだ比較**: `90a61db` でエンジン全体を clang-format した。それより前のコミットと比べるときは
+  `python Tools/lint/diff_ignoring_format.py <古いコミット> -- <ファイル>...`（`--stat` で行数だけ）。
+  `git diff -w` では改行位置の違いが残り、本当の変更が埋もれる。`git blame` は
+  `git config blame.ignoreRevsFile .git-blame-ignore-revs` を一度設定すれば整形のコミットを飛ばす
+
+### 影が出ないとき
+
+1. ログに `ShadowPass: N of M shadow casters are outside every cascade` が出ていないか。出ていれば、影の範囲
+   （`DirectionalLightComponent::shadow` の `distance`・`splitStart`）がシーンの縮尺に合っていない。既定値は
+   1 ユニット = 1m の 150 で、カメラが遠いゲームでは届かない（ChronoSort は Prefab に 1400 / 400 を書いている）
+2. ディレクショナルライトが `castShadow: true` か（`LightSystem` は `castShadow` の立ったライトだけを影に使う）
+3. `shadowCasters` が少なければ、物が GBuffer パスに乗っていない。`CustomShaderComponent`（World パス）・
+   フェード中・画面 UI のモデルは影を落とさない（設計どおり）
+
+### このリポジトリでの作業の注意（エージェント向け）
+
+- Git Bash の `sed -i` は CRLF を LF に変える。日本語を含む置き換えは、Python のスクリプトを**ファイルに書いて**流す
+  （bash の here-document で日本語を Python に渡すと、文字コードが化けて一致しないことがある）
+- Python の文字列で Windows のパス（`\f`・`\t` など）を書くときは raw 文字列にする
+- `.bat` はPowerShell から直接呼ぶ（bash から `powershell -Command` 経由で呼ぶと出力が化ける）
+- cmd の1行に `&&` でつないだ中の `%PATH%` は、行を読んだ時点で一度に展開される。途中で PATH を変える手順は
+  `.cmd` に1行ずつ書く
+- ゲームの `build.bat` は Shift_JIS、エンジンのファイルは UTF-8（C++ は BOM 付き）

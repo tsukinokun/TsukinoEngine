@@ -183,6 +183,16 @@ function tsukino_release_payload()
 end
 
 ----------------------------------------
+-- ビルド前の手順の先頭に置く、cmake.exe を TSUKINO_CMAKE に入れるコマンドを返す。
+-- 探し方（ビルドしている VS → ほかの VS → PATH、無ければ理由を出して失敗）は
+-- Tools/premake/find-cmake.cmd にある。3つのプロジェクトで同じ探し方を書き写さないこと。
+----------------------------------------
+function tsukino_find_cmake_command()
+    local rel = path.translate(path.getrelative(_MAIN_SCRIPT_DIR, _TSUKINO_ENGINE_ROOT), "\\")
+    return 'call "$(SolutionDir)..\\' .. rel .. '\\Tools\\premake\\find-cmake.cmd" "$(VSInstallDir)" || exit /b 1'
+end
+
+----------------------------------------
 -- エンジンの SDL3 プロジェクト（kind "Utility"）の prebuildcommands に渡す、
 -- External/SDL を CMake で静的ライブラリにビルドするコマンド列を返す。
 --
@@ -196,8 +206,7 @@ function tsukino_sdl3_build_commands()
     local build = '"$(SolutionDir)SDL3\\build"'
 
     return {
-        'set "TSUKINO_CMAKE=$(VSInstallDir)Common7\\IDE\\CommonExtensions\\Microsoft\\CMake\\CMake\\bin\\cmake.exe"',
-        'if not exist "%TSUKINO_CMAKE%" set "TSUKINO_CMAKE=cmake"',
+        tsukino_find_cmake_command(),
         'if not exist ' .. build .. '\\CMakeCache.txt "%TSUKINO_CMAKE%" -S ' .. src .. ' -B ' .. build
             .. ' -A x64 -DSDL_SHARED=OFF -DSDL_STATIC=ON -DSDL_TEST_LIBRARY=OFF -DSDL_EXAMPLES=OFF'
             .. ' -DSDL_INSTALL=OFF -DCMAKE_ARCHIVE_OUTPUT_DIRECTORY=' .. build .. ' >nul || exit /b 1',
@@ -233,8 +242,7 @@ function tsukino_bgfx_build_commands()
     local msbuild = ' -- /nologo /v:q /m "/clp:ErrorsOnly;NoSummary" || exit /b 1'
 
     return {
-        'set "TSUKINO_CMAKE=$(VSInstallDir)Common7\\IDE\\CommonExtensions\\Microsoft\\CMake\\CMake\\bin\\cmake.exe"',
-        'if not exist "%TSUKINO_CMAKE%" set "TSUKINO_CMAKE=cmake"',
+        tsukino_find_cmake_command(),
         'findstr /c:"TSUKINO_BGFX_OPTIONS_REV:STRING=' .. rev .. '" ' .. build .. '\\CMakeCache.txt >nul 2>&1 || "%TSUKINO_CMAKE%" -S "' .. ext .. 'bgfx.cmake" -B ' .. build
             .. ' -A x64 -DTSUKINO_BGFX_OPTIONS_REV:STRING=' .. rev
             .. ' -DBGFX_BUILD_TOOLS=ON -DBGFX_BUILD_TOOLS_SHADER=ON -DBGFX_BUILD_TOOLS_BIN2C=OFF'
@@ -284,8 +292,7 @@ function tsukino_shaders(dir)
     dependson { "bgfx-cmake" }
 
     prebuildcommands {
-        'set "TSUKINO_CMAKE=$(VSInstallDir)Common7\\IDE\\CommonExtensions\\Microsoft\\CMake\\CMake\\bin\\cmake.exe"',
-        'if not exist "%TSUKINO_CMAKE%" set "TSUKINO_CMAKE=cmake"',
+        tsukino_find_cmake_command(),
         'findstr /c:"TSUKINO_SHADERS_OPTIONS_REV:STRING=' .. rev .. '" ' .. build .. '\\CMakeCache.txt >nul 2>&1 || "%TSUKINO_CMAKE%" -S "$(SolutionDir)..\\' .. engine .. '\\Tools\\Shaders" -B ' .. build
             .. ' -A x64 -DTSUKINO_SHADERS_OPTIONS_REV:STRING=' .. rev
             .. ' "-DTSUKINO_SHADERC=$(SolutionDir)bgfx\\build\\Release\\shaderc.exe"'

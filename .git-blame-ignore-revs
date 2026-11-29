@@ -1,0 +1,8 @@
+# git blame で飛ばすコミット（整形だけで、中身を変えていないもの）。
+# 使うには一度だけ:  git config blame.ignoreRevsFile .git-blame-ignore-revs
+# GitHub の blame 表示は、このファイルを自動で読む。
+#
+# 整形をまたいで「中身の変わった所」だけを比べたいときは Tools/lint/diff_ignoring_format.py を使う。
+
+# [Refactor] Apply clang-format to the engine sources
+90a61db62a6bc9d14e690f97b9a650269b5de141

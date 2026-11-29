@@ -170,6 +170,8 @@ namespace Tsukino::Renderer {
             u32 commandCount = 0;    //!< DrawCommandQueueに積まれたコマンド総数
 
             u32 shadowDrawCalls      = 0;    //!< Shadowパスのドロー数（GBufferと同じ形状をもう一度描いている）
+            u32 shadowCasters        = 0;    //!< 影を落とす物（GBuffer パスで castsShadow が立っている物）の数
+            u32 shadowCastersOutside = 0;    //!< うち、どのカスケードにも入らず影を落とせなかった物の数（影の範囲が足りない目安）
             u32 gbufferDrawCalls     = 0;    //!< GBufferパスのドロー数
             u32 worldDrawCalls       = 0;    //!< Worldパス（フォワード不透明・デバッグ線）のドロー数
             u32 transparentDrawCalls = 0;    //!< TransparentDepth + Transparent のドロー数

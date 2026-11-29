@@ -120,8 +120,13 @@ namespace Tsukino::Renderer {
         if(m_mapSizeLimit > 0)
             limited.mapSize = std::min(limited.mapSize, m_mapSizeLimit);
 
-        const u32 previousMapSize = m_settings.mapSize;
-        m_settings                = ShadowCascades::SanitizeSettings(limited);
+        const u32            previousMapSize = m_settings.mapSize;
+        const ShadowSettings previous        = m_settings;
+        m_settings                           = ShadowCascades::SanitizeSettings(limited);
+        if(m_settings.distance != previous.distance || m_settings.splitStart != previous.splitStart) {
+            m_outOfRangeWarned = false;
+            m_outOfRangeFrames = 0;
+        }
 
         // Initialize() の前ならシャドウマップはまだ無く、Initialize() が新しい解像度で作る
         if(!bgfx::isValid(m_mapTexture) || m_settings.mapSize == previousMapSize)
@@ -184,6 +189,33 @@ namespace Tsukino::Renderer {
         const u16  mapSize     = static_cast<u16>(m_settings.mapSize);
         const bool hasPipeline = m_staticPipeline || m_skeletalPipeline;
 
+        //--------------------------------------------------------------------
+        // 影を落とす物ごとに、どのカスケードに入るかを先に求める（ビット c がカスケード c）。
+        // どれにも入らない物は影を落とせない。その数を統計へ出し、過半数なら影の範囲が
+        // シーンの大きさに合っていないと知らせる
+        //--------------------------------------------------------------------
+        static_assert(kCascadeCount <= 8, "The cascade masks are 8 bits wide.");
+        m_casterCascadeMasks.assign(commands.size(), 0);
+        u32 casters = 0;
+        u32 outside = 0;
+        for(size_t i = 0; i < commands.size(); ++i) {
+            const DrawCommand& cmd = commands[i];
+            if(cmd.pass != RenderPass::GBuffer || !cmd.castsShadow)
+                continue;
+            u8 mask = 0;
+            for(u32 cascade = 0; cascade < m_activeCascadeCount; ++cascade) {
+                if(ShadowCascades::OverlapsCascade(cmd, m_cascades[cascade]))
+                    mask |= static_cast<u8>(1u << cascade);
+            }
+            m_casterCascadeMasks[i] = mask;
+            ++casters;
+            if(mask == 0)
+                ++outside;
+        }
+        stats.shadowCasters        = casters;
+        stats.shadowCastersOutside = outside;
+        ReportCastersOutOfRange(casters, outside);
+
         for(u32 cascade = 0; cascade < kCascadeCount; ++cascade) {
             //----------------------------------------------------------------
             // カスケード1枚 = ビュー1つ。この層だけを消す（リバース Z なので 0 で消す）。
@@ -211,7 +243,8 @@ namespace Tsukino::Renderer {
             m_frameConstants->SetShadowCascadeIndex(cascade);
             m_frameConstants->UploadWorld();
 
-            for(const auto& cmd : commands) {
+            for(size_t i = 0; i < commands.size(); ++i) {
+                const DrawCommand& cmd = commands[i];
                 if(cmd.pass != RenderPass::GBuffer)
                     continue;
 
@@ -220,12 +253,33 @@ namespace Tsukino::Renderer {
                 if(!cmd.castsShadow)
                     continue;
 
-                if(m_cullingEnabled && !ShadowCascades::OverlapsCascade(cmd, m_cascades[cascade]))
+                if(m_cullingEnabled && (m_casterCascadeMasks[i] & (1u << cascade)) == 0)
                     continue;
 
                 m_commandExecutor->ExecuteShadow(cmd, view, m_staticPipeline.get(), m_skeletalPipeline.get(), stats);
             }
         }
+    }
+
+    //------------------------------------------------------------------------
+    //! 影を落とす物の過半数が影の範囲の外にある状態が続いたら、1回だけ警告します。
+    //------------------------------------------------------------------------
+    void ShadowPass::ReportCastersOutOfRange(u32 casters, u32 outside) {
+        // 読み込みの途中やカメラの切り替えの一瞬では出さない（約2秒続いたら出す）
+        constexpr u32 kWarnAfterFrames = 120;
+
+        if(casters == 0 || outside * 2 <= casters) {
+            m_outOfRangeFrames = 0;
+            return;
+        }
+        if(m_outOfRangeWarned || ++m_outOfRangeFrames < kWarnAfterFrames)
+            return;
+
+        m_outOfRangeWarned = true;
+        Tsukino::Core::Log::Warn("ShadowPass: " + std::to_string(outside) + " of " + std::to_string(casters)
+                                 + " shadow casters are outside every cascade (shadow distance " + std::to_string(m_settings.distance)
+                                 + "). Most of the scene casts no shadow. Set DirectionalLightComponent.shadow.distance and splitStart"
+                                 + " to the scale of the scene (the defaults assume 1 unit = 1 m).");
     }
 
     //------------------------------------------------------------------------

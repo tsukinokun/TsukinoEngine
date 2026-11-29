@@ -36,9 +36,11 @@
 - 本プロジェクトのコードスタイルは**clang-formatによって自動整形される**
 - ``インデント``は**4スペース**（``.clang-format`` の ``UseTab: Never`` / ``IndentWidth: 4``、``BasedOnStyle: Google``）
 - ``.clang-format``が唯一の正しいスタイル定義であり、手動整形は行わない
+- 整形は ``python Tools/lint/format.py``（変えたファイルだけなら引数で指定）。確認だけなら ``--check``。
+  ``clang-format -i`` を直接使わない（作業ツリーの CRLF を LF に変え、全行が変わったように見える）
 - C++ は ``UTF-8``（BOM 付き）、シェーダーは ``UTF-8``（BOM なし）。リポジトリの中の改行は ``LF``（``.editorconfig``。
   Windows の作業ツリーでは git の ``core.autocrlf`` で ``CRLF`` になってよい）。コメントは日本語で書く
-- 静的解析は ``clang-tidy``（ルートの ``.clang-tidy``）。新しい警告を増やさない。
+- 静的解析は ``clang-tidy``（ルートの ``.clang-tidy``。流し方は ``python Tools/lint/clang_tidy.py``）。新しい警告を増やさない。
   見送る指摘は ``.clang-tidy`` に理由を書いて外すか、その行に ``NOLINT(チェック名)`` と理由を書く
 
 # 4.命名規則

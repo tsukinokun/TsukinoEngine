@@ -161,6 +161,10 @@ namespace Tsukino::Sandbox {
             light.color                                             = hlslpp::float3(0.5f, 0.6f, 0.9f);
             light.intensity                                         = 0.8f;
             light.castShadow                                        = true;
+            // 影の範囲をこのシーンの縮尺に合わせる（カメラは注視点から約 540 離れている。
+            // 既定の 150 は 1 ユニット = 1m の想定で、ここでは手前の数体にしか届かない）
+            light.shadow.distance   = 1400.0f;
+            light.shadow.splitStart = 400.0f;
         }
 
         //--------------------------------------------------------------

@@ -87,6 +87,10 @@ background `GetEngineContext(scene).renderer->SetClearColor(r, g, b, 1)` / log `
 - **Collision events** (onCollisionEnter) fire for Dynamic×Static, Dynamic×Dynamic, Kinematic×Dynamic, and Dynamic or Kinematic × sensor.
   **Not for Kinematic×Static or Kinematic×Kinematic** (make the target a sensor). Once when contact starts; there is no exit event.
   If both have a ScriptComponent, each gets one call (`other` is the other entity). Called synchronously during the physics update.
+- **Shadows reach only `shadow.distance` from the camera** (`DirectionalLightComponent::shadow`, default 150 = 1 unit is 1 m).
+  If the world is larger or the camera is far from what it looks at, raise `distance` (and `splitStart` to about the camera's
+  distance to the subject); otherwise most of the scene casts no shadow, and the log warns `ShadowPass: N of M shadow casters
+  are outside every cascade`. In a Prefab: `"shadow": { "distance": 1400, "splitStart": 400 }`.
 - **Destroy is deferred**: `IsValid` stays true for the rest of the frame. Keep your own count. Never call `Registry::DestroyEntity` (immediate) in a system.
 
 ## Custom shader

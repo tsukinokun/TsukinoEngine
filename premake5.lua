@@ -44,7 +44,7 @@ project "JoltPhysics"
     cppdialect "C++17"
 
     -- PCH も一旦やめて、素の状態にする
-    flags { "NoPCH" }
+    enablepch "Off"
 
 	local SOURCE_PATH = "External/JoltPhysics/Jolt"
 
@@ -117,7 +117,7 @@ project "Effekseer"
     language "C++"
     cppdialect "C++20"
 
-    flags { "NoPCH" }
+    enablepch "Off"
 
     files {
         "External/Effekseer/Dev/Cpp/Effekseer/Effekseer/**.h",
@@ -145,7 +145,7 @@ project "EffekseerRendererCommon"
     language "C++"
     cppdialect "C++20"
 
-    flags { "NoPCH" }
+    enablepch "Off"
 
     files {
         "External/Effekseer/Dev/Cpp/EffekseerRendererCommon/EffekseerRendererCommon/**.h",

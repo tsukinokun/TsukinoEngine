@@ -100,6 +100,14 @@ namespace Tsukino::Renderer {
         [[nodiscard]]
         bool CreateShadowMap(u32 mapSize);
 
+        //! 影を落とす物の過半数が影の範囲の外にある状態が続いたら、1回だけ警告します。
+        //! @param  [in] casters 影を落とす物の数
+        //! @param  [in] outside そのうち、どのカスケードにも入らなかった物の数
+        //! @note   ShadowSettings::distance の既定値（150）はシーンの大きさを知らないので、
+        //!         大きな縮尺のゲームでは影がほぼ全部消える。数字の上では正しく動いているため、
+        //!         ここで知らせないと「影が出ない」原因を追うのに時間がかかる
+        void ReportCastersOutOfRange(u32 casters, u32 outside);
+
     private:
         FrameConstants*      m_frameConstants  = nullptr;    // シーン定数の転送先（借りている）
         DrawCommandExecutor* m_commandExecutor = nullptr;    // 描画コマンドの実行（借りている）
@@ -119,6 +127,10 @@ namespace Tsukino::Renderer {
         u32            m_activeCascadeCount = kCascadeCount;    // 実際に描くカスケードの枚数
 
         bool m_cullingEnabled = true;    // カスケードの範囲外を間引くか（計測用に切り替えられる）
+
+        std::vector<u8> m_casterCascadeMasks;          // 描画コマンドごとの、入るカスケードのビット（毎フレーム使い回す）
+        u32             m_outOfRangeFrames = 0;        // 影を落とす物の過半数が範囲外のフレームが続いた数
+        bool            m_outOfRangeWarned = false;    // 範囲外の警告を出したか（影の範囲の設定が変わったら出し直せるようにする）
 
         std::shared_ptr<PipelineState> m_staticPipeline;      // スタティックメッシュ用シャドウパイプライン
         std::shared_ptr<PipelineState> m_skeletalPipeline;    // スケルタルメッシュ用シャドウパイプライン

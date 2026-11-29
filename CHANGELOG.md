@@ -9,6 +9,21 @@ carve-out for `Tsukino.Renderer` described under **API stability** in the README
 
 ### Added
 
+- **A warning when the shadow range does not fit the scene.** `ShadowSettings::distance` defaults to 150 (1 unit = 1 m), so
+  in a larger world most casters fall outside every cascade and the scene silently loses its shadows. `ShadowPass` now logs
+  `ShadowPass: N of M shadow casters are outside every cascade (shadow distance D) ...` once when more than half of the
+  casters stay outside for about two seconds (again after `distance` or `splitStart` changes), and
+  `Renderer::FrameStats` gains `shadowCasters` and `shadowCastersOutside`. Which cascades a caster overlaps is now worked out
+  once per frame and shared by the count and the draw loop.
+
+- **`Tools/lint`.** `format.py` formats the engine with `.clang-format` while keeping each file's BOM and line endings
+  (`--check` only reports). `clang_tidy.py` configures CMake with Ninja for `compile_commands.json`, strips the PCH flags,
+  analyses hlsl++ as its scalar build and runs `.clang-tidy` over the engine in parallel. `diff_ignoring_format.py` shows only
+  what changed between two commits apart from formatting. `.git-blame-ignore-revs` lists the formatting commit.
+
+- **`Tools/Diagnostics/capture-window.ps1`** starts an executable, waits, saves its window to a PNG with PrintWindow and stops it
+  by process id.
+
 - **ASTC textures for phones, and caches cooked per device.** `TextureFormat` gains `ASTC4x4` / `ASTC6x6` (and `_sRGB`),
   encoded by bimg (astc-encoder) and drawn natively where the GPU supports them (decoded to RGBA8 otherwise, e.g. Direct3D
   11).
@@ -442,6 +457,19 @@ carve-out for `Tsukino.Renderer` described under **API stability** in the README
   unchanged.
 
 ### Changed
+
+- **Visual Studio and CMake are found in one place, and a missing CMake says so.** `Tools/premake/find-msbuild.cmd` picks a
+  Visual Studio that has the C++ CMake tools first (VS2022, then the latest), then any VS2022 or latest one; both `build.bat`
+  files (the engine's and a game's) call it instead of carrying their own copy. The SDL3, bgfx and shader projects call
+  `Tools/premake/find-cmake.cmd`, which tries the building Visual Studio, then any Visual Studio with the CMake tools, then
+  `cmake` on PATH, and otherwise fails with `error TSUKINO0001`. Before, a Visual Studio 2022 without the CMake tools was
+  chosen first and the build stopped at the SDL3 project with only `exited with code 1`.
+
+- **The Sandbox's lit scene sets its shadow range.** Its camera sits about 540 units from the subject, so with the
+  default `shadow.distance` of 150 most characters cast no shadow (the new warning caught it). It now uses 1400 / 400.
+
+- **premake: `enablepch "Off"` instead of the deprecated `flags { "NoPCH" }`**, so generating the projects prints no
+  warnings.
 
 - **The engine no longer needs Windows-only code outside a few guarded features.**
   - Breaking: `Window::GetHWND()` is removed; use `GetNativeHandle()`, which now returns the handle bgfx needs on each OS

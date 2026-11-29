@@ -1,11 +1,11 @@
 ---
 # TsukinoEngine の静的解析の設定（clang-tidy）
 #
-# 流し方（Windows。Visual Studio の「C++ Clang tools」が入っていること）:
-#   1. CMake を Ninja で構成して compile_commands.json を作る
-#        cmake -S . -B .build/tidy -G Ninja -DCMAKE_EXPORT_COMPILE_COMMANDS=ON
-#   2. エンジンの .cpp を流す（hlsl++ の SSE 版は clang の組み込みヘッダを要るので、スカラー版で解析する）
-#        clang-tidy -p .build/tidy --extra-arg=-DHLSLPP_SCALAR Tsukino.Core/src/Window.cpp
+# 流し方（Windows。Visual Studio の「C++ Clang tools」と「C++ CMake tools」が入っていること）:
+#   python Tools/lint/clang_tidy.py                 全ソース（初回は CMake の構成に数分。2回目からは約1分）
+#   python Tools/lint/clang_tidy.py <ファイル>...   指定したファイルだけ
+# 手で clang-tidy を呼ぶと、compile_commands.json の用意・PCH の指定・hlsl++ の SSE 版で
+# つまずく。その片付けは Tools/lint/clang_tidy.py の先頭に書いてある。
 #
 # 新しい警告は増やさない。見送るときは下に理由を書いて外すか、その行に NOLINT(チェック名) と理由を書く。
 #
