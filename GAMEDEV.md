@@ -9,7 +9,7 @@ Add the engine as a submodule at `External/TsukinoEngine` and use the `premake5.
 add `targetdir ("bin/%{cfg.buildcfg}")`, `files { "src/**.cpp", "src/**.hpp" }`, `includedirs { "src" }`.
 `build.bat`: same as the engine's, but run `External\TsukinoEngine\vendor\premake5.exe vs2022` from the game root on every build
 (new files are picked up) and build `.build\<Game>.sln`. The first game build compiles the whole engine again (10–15 min); later builds take seconds.
-Debug runs with the game root as working directory. `main` (one file, include `<SDL3/SDL_main.h>` there only):
+Debug runs with the game root as working directory. Add `.build/ bin/ bin-int/ packages/ Logs/ Cache/` to `.gitignore` (`Cache/` is the asset import cache). `main` (one file, include `<SDL3/SDL_main.h>` there only):
 
 ```cpp
 int main(int, char*[]) {
