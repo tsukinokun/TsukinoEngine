@@ -13,6 +13,13 @@ import os
 
 
 def main():
+    # 知らないオプション（--help など）を黙って読み飛ばすと、ファイルの指定が無いとみなして
+    # エンジン全体を書き換えてしまう。分からないものが来たら何もせずに止める
+    unknown = [a for a in sys.argv[1:] if a.startswith("-") and a != "--check"]
+    if unknown:
+        print("format.py: unknown option " + " ".join(unknown))
+        print("usage: python Tools/lint/format.py [--check] [<file>...]")
+        return 2
     check = "--check" in sys.argv[1:]
     exe = find_llvm_tool("clang-format")
     files = engine_sources()

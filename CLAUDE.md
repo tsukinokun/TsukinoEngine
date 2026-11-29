@@ -126,6 +126,9 @@ CMake が見つからないと `find-cmake.cmd : error TSUKINO0001` で止まる
   ビルドし直さずに、そのまま起動して確かめられる（Release は exe の隣へ写したものを読むので、ビルドが要る）
 - **画面の画像**: `Tools/Diagnostics/capture-window.ps1 -Exe <exe> -Cwd <作業フォルダ> -Out <png> [-Arg versus] [-Wait 30]`。
   起動して待ち、窓を PrintWindow で撮って、プロセス ID で止める
+- **整形の道具の版の違い**: 手元の clang-format の版によっては、触っていない既存の行まで「ずれ」と判定される
+  （`format.py --check` で、変更前のファイルにもずれが出るかで見分けられる）。そのときは自分のファイル全体を整形せず、
+  追加した行だけ周りの書き方に合わせる。`format.py` に引数を付けずに流すとエンジン全体を書き換えるので、必ずファイルを指定する
 - **整形をまたいだ比較**: `90a61db` でエンジン全体を clang-format した。それより前のコミットと比べるときは
   `python Tools/lint/diff_ignoring_format.py <古いコミット> -- <ファイル>...`（`--stat` で行数だけ）。
   `git diff -w` では改行位置の違いが残り、本当の変更が埋もれる。`git blame` は
