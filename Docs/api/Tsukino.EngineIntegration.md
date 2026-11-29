@@ -219,9 +219,13 @@
 |---|---|
 | `Tsukino::ECS::Entity AddCamera(Tsukino::ECS::Scene &scene, const hlslpp::float3 &eye, const hlslpp::float3 &target)` | 注視点を見るメインカメラを置きます。 |
 | `void AddDefaultSystems(Tsukino::ECS::Scene &scene)` | 3D ゲームに要る組み込みシステムを、正しい順番でまとめて登録します。 |
+| `void AddDefaultUISystems(Tsukino::ECS::Scene &scene)` | 画面 UI（スプライト・文字・クリック）に要る組み込みシステムを、正しい順番でまとめて登録します。 |
 | `Tsukino::ECS::Entity AddDirectionalLight(Tsukino::ECS::Scene &scene, const hlslpp::float3 &direction=hlslpp::float3(0.4f, -1.0f, 0.6f), float intensity=3.0f)` | 影を落とすディレクショナルライトを置きます（無いと通常のモデルは真っ暗）。 |
+| `Tsukino::ECS::Entity AddUICamera(Tsukino::ECS::Scene &scene, const hlslpp::float2 &referenceResolution=hlslpp::float2(1280.0f, 720.0f))` | 画面 UI のカメラを置きます。 |
 | `void AttachPrimitive(Tsukino::ECS::Scene &scene, Tsukino::ECS::Entity entity, PrimitiveShape shape, PhysicsBody body=PhysicsBody::None)` | 既にあるエンティティ（Prefab から作ったものなど）に、基本図形の見た目と物理を付けます。 |
 | `Tsukino::ECS::Entity CreatePrimitive(Tsukino::ECS::Scene &scene, PrimitiveShape shape, const hlslpp::float3 &position, const hlslpp::float3 &scale=hlslpp::float3(1.0f, 1.0f, 1.0f), PhysicsBody body=PhysicsBody::None)` | 基本図形を置きます（Unity の GameObject.CreatePrimitive に当たる）。 |
+| `Tsukino::ECS::Entity CreateUIPanel(Tsukino::ECS::Scene &scene, const hlslpp::float2 &position, const hlslpp::float2 &size, const hlslpp::float4 &color, Tsukino::ECS::Entity parent=entt::null, int sortOrder=0, bool clickable=false)` | 単色の四角（板・ボタン・仮の絵）を画面 UI に置きます。 |
+| `Tsukino::ECS::Entity CreateUIText(Tsukino::ECS::Scene &scene, const std::string &text, const hlslpp::float2 &position, const hlslpp::float4 &color=hlslpp::float4(1.0f, 1.0f, 1.0f, 1.0f), Tsukino::ECS::Entity parent=entt::null, int sortOrder=1, const hlslpp::float2 &boxSize=hlslpp::float2(0.0f, 0.0f), float scale=1.0f)` | 文字を画面 UI に置きます。 |
 | `EngineContext & GetEngineContext(Tsukino::ECS::Scene &scene)` | シーンのエンジンコンテキスト（AssetManager・AudioManager など）を取得します。 |
 | `Tsukino::Asset::AssetHandle LoadAsset(Tsukino::ECS::Scene &scene, const std::string &path)` | アセットを読み込みます（モデル・音・テクスチャ・シェーダーなど、拡張子で種類が決まる）。 |
 | `bool PlayAudio(Tsukino::ECS::Scene &scene, Tsukino::Asset::AssetHandle sound, float volume=1.0f, bool loop=false)` | 読み込んだ音を鳴らします。 |

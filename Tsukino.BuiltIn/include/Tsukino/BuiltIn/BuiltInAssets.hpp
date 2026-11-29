@@ -7,6 +7,7 @@
 #include <Tsukino/BuiltIn/BuiltInShaders.hpp>
 #include <Tsukino/BuiltIn/BuiltInFonts.hpp>
 #include <Tsukino/BuiltIn/BuiltInModels.hpp>
+#include <Tsukino/BuiltIn/BuiltInTextures.hpp>
 
 // 名前空間 : Tsukino::Asset
 namespace Tsukino::Asset {
@@ -27,8 +28,9 @@ namespace Tsukino::BuiltIn {
         //--------------------------------------------------------------
         void Initialize(Tsukino::Asset::AssetManager* assetManager);
 
-        BuiltInShaders shaders;    // ビルトインシェーダー集約クラスのインスタンス
-        BuiltInFonts   fonts;      // ビルトインフォント集約クラスのインスタンス
-        BuiltInModels  models;     // ビルトインモデル（立方体・平面・球）集約クラスのインスタンス
+        BuiltInShaders  shaders;     // ビルトインシェーダー集約クラスのインスタンス
+        BuiltInFonts    fonts;       // ビルトインフォント集約クラスのインスタンス
+        BuiltInModels   models;      // ビルトインモデル（立方体・平面・球）集約クラスのインスタンス
+        BuiltInTextures textures;    // ビルトインテクスチャ（白一色）集約クラスのインスタンス
     };
 }    // namespace Tsukino::BuiltIn

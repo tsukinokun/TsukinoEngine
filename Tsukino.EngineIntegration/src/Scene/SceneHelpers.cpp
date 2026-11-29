@@ -13,6 +13,14 @@
 #include <Tsukino/EngineIntegration/ECS/System/LightSystem.hpp>
 #include <Tsukino/EngineIntegration/ECS/System/AudioSystem.hpp>
 #include <Tsukino/EngineIntegration/ECS/System/LifetimeSystem.hpp>
+#include <Tsukino/EngineIntegration/ECS/System/InteractionSystem.hpp>
+#include <Tsukino/EngineIntegration/ECS/System/ScrollViewSystem.hpp>
+#include <Tsukino/EngineIntegration/ECS/System/UISliderSystem.hpp>
+#include <Tsukino/EngineIntegration/ECS/System/UIToggleSystem.hpp>
+#include <Tsukino/EngineIntegration/ECS/System/UIButtonSoundSystem.hpp>
+#include <Tsukino/EngineIntegration/ECS/System/UITweenSystem.hpp>
+#include <Tsukino/EngineIntegration/ECS/System/FontRendererSystem.hpp>
+#include <Tsukino/EngineIntegration/ECS/System/SpriteRendererSystem.hpp>
 #include <Tsukino/BuiltIn/BuiltInAssets.hpp>
 #include <Tsukino/BuiltIn/ECS/Component/TransformComponent.hpp>
 #include <Tsukino/BuiltIn/ECS/Component/CameraComponent.hpp>
@@ -20,6 +28,10 @@
 #include <Tsukino/BuiltIn/ECS/Component/ModelComponent.hpp>
 #include <Tsukino/BuiltIn/ECS/Component/CollisionComponent.hpp>
 #include <Tsukino/BuiltIn/ECS/Component/RigidbodyComponent.hpp>
+#include <Tsukino/BuiltIn/ECS/Component/SpriteComponent.hpp>
+#include <Tsukino/BuiltIn/ECS/Component/FontComponent.hpp>
+#include <Tsukino/BuiltIn/ECS/Component/UIRectComponent.hpp>
+#include <Tsukino/BuiltIn/ECS/Component/PointerTargetComponent.hpp>
 #include <Tsukino/Engine/Asset/AssetManager.hpp>
 #include <Tsukino/Engine/Asset/Audio/AudioAsset.hpp>
 #include <Tsukino/Audio/AudioManager.hpp>
@@ -193,5 +205,109 @@ namespace Tsukino::EngineIntegration {
         }
         context.audioManager->Play(*audio, loop, volume);
         return true;
+    }
+
+    //--------------------------------------------------------------
+    //! @brief 画面 UI に要る組み込みシステムを、正しい順番でまとめて登録します。
+    //--------------------------------------------------------------
+    void AddDefaultUISystems(Tsukino::ECS::Scene& scene) {
+        using namespace Tsukino::BuiltIn::ECS;
+        // マウスの重なり・クリックを最初に決める。読む側（スクロール・スライダー・音・トゥイーン・Script）はすべてこの後
+        scene.AddSystem(std::make_shared<InteractionSystem>(), -6);
+        // スクロールは Interaction の後・Transform の前（動かした中身を同じフレームに描くため）
+        scene.AddSystem(std::make_shared<ScrollViewSystem>(), -5);
+        scene.AddSystem(std::make_shared<UISliderSystem>(), -4);
+        scene.AddSystem(std::make_shared<UIToggleSystem>(), -4);
+        scene.AddSystem(std::make_shared<UIButtonSoundSystem>(), -4);
+        // トゥイーンはボタンの押し込み（pressed）を読み、Transform の前に拡大率へ書く
+        scene.AddSystem(std::make_shared<UITweenSystem>(), -3);
+        // 描画のコマンド作りは Transform(1)・Camera(2) の後（UI の座標の対応は CameraSystem が書く）
+        scene.AddSystem(std::make_shared<FontRendererSystem>(), 7);
+        scene.AddSystem(std::make_shared<SpriteRenderSystem>(), 8);
+    }
+
+    //--------------------------------------------------------------
+    //! @brief 画面 UI のカメラを置きます。
+    //--------------------------------------------------------------
+    Tsukino::ECS::Entity AddUICamera(Tsukino::ECS::Scene& scene, const hlslpp::float2& referenceResolution) {
+        Tsukino::ECS::Registry& registry = scene.GetRegistry();
+        Tsukino::ECS::Entity    camera   = scene.CreateEntity();
+
+        registry.AddComponent<Tsukino::BuiltIn::ECS::TransformComponent>(camera).position = hlslpp::float3(0.0f, 0.0f, -1.0f);
+        auto& component = registry.AddComponent<Tsukino::BuiltIn::ECS::CameraComponent>(camera);
+        // CameraSystem は「メインでない正射影のカメラ」を UI のカメラとみなし、referenceResolution から UI の座標を決める
+        component.projectionType      = Tsukino::BuiltIn::ECS::CameraComponent::ProjectionType::Orthographic;
+        component.isPrimary           = false;
+        component.referenceResolution = referenceResolution;
+        return camera;
+    }
+
+    //--------------------------------------------------------------
+    //! @brief 単色の四角を画面 UI に置きます。
+    //--------------------------------------------------------------
+    Tsukino::ECS::Entity CreateUIPanel(Tsukino::ECS::Scene&  scene,
+                                       const hlslpp::float2& position,
+                                       const hlslpp::float2& size,
+                                       const hlslpp::float4& color,
+                                       Tsukino::ECS::Entity  parent,
+                                       int                   sortOrder,
+                                       bool                  clickable) {
+        Tsukino::ECS::Registry& registry = scene.GetRegistry();
+        Tsukino::ECS::Entity    entity   = scene.CreateEntity();
+
+        auto& transform    = registry.AddComponent<Tsukino::BuiltIn::ECS::TransformComponent>(entity);
+        transform.position = hlslpp::float3(float(position.x), float(position.y), 0.0f);
+        transform.parent   = parent;
+        transform.dirty    = true;
+
+        // 左上を基準点にして、子の位置も「親の左上からのずれ」で書けるようにする
+        auto& rect = registry.AddComponent<Tsukino::BuiltIn::ECS::UIRectComponent>(entity);
+        rect.size  = size;
+        rect.pivot = hlslpp::float2(0.0f, 0.0f);
+
+        auto& sprite         = registry.AddComponent<Tsukino::BuiltIn::ECS::SpriteComponent>(entity);
+        sprite.textureHandle = GetEngineContext(scene).builtinAssets->textures.white;
+        sprite.tintColor     = color;
+        sprite.sortOrder     = sortOrder;
+
+        if(clickable)
+            registry.AddComponent<Tsukino::BuiltIn::ECS::PointerTargetComponent>(entity);
+        return entity;
+    }
+
+    //--------------------------------------------------------------
+    //! @brief 文字を画面 UI に置きます。
+    //--------------------------------------------------------------
+    Tsukino::ECS::Entity CreateUIText(Tsukino::ECS::Scene&  scene,
+                                      const std::string&    text,
+                                      const hlslpp::float2& position,
+                                      const hlslpp::float4& color,
+                                      Tsukino::ECS::Entity  parent,
+                                      int                   sortOrder,
+                                      const hlslpp::float2& boxSize,
+                                      float                 scale) {
+        Tsukino::ECS::Registry& registry = scene.GetRegistry();
+        Tsukino::ECS::Entity    entity   = scene.CreateEntity();
+
+        auto& transform    = registry.AddComponent<Tsukino::BuiltIn::ECS::TransformComponent>(entity);
+        transform.position = hlslpp::float3(float(position.x), float(position.y), 0.0f);
+        transform.parent   = parent;
+        transform.dirty    = true;
+
+        auto& font     = registry.AddComponent<Tsukino::BuiltIn::ECS::FontComponent>(entity);
+        font.text      = text;
+        font.color     = color;
+        font.sortOrder = sortOrder;
+        font.scale     = scale;
+
+        // 四角があると、揃えは四角の中・折り返しは四角の幅になる（UIRectComponent の注記）
+        if(float(boxSize.x) > 0.0f && float(boxSize.y) > 0.0f) {
+            auto& rect           = registry.AddComponent<Tsukino::BuiltIn::ECS::UIRectComponent>(entity);
+            rect.size            = boxSize;
+            rect.pivot           = hlslpp::float2(0.0f, 0.0f);
+            font.horizontalAlign = Tsukino::BuiltIn::ECS::HorizontalAlign::Center;
+            font.verticalAlign   = Tsukino::BuiltIn::ECS::VerticalAlign::Middle;
+        }
+        return entity;
     }
 }    // namespace Tsukino::EngineIntegration

@@ -22,6 +22,7 @@
 - `Tsukino::BuiltIn::BuiltInFonts` — `Tsukino.BuiltIn/include/Tsukino/BuiltIn/BuiltInFonts.hpp`
 - `Tsukino::BuiltIn::BuiltInModels` — `Tsukino.BuiltIn/include/Tsukino/BuiltIn/BuiltInModels.hpp`
 - `Tsukino::BuiltIn::BuiltInShaders` — `Tsukino.BuiltIn/include/Tsukino/BuiltIn/BuiltInShaders.hpp`
+- `Tsukino::BuiltIn::BuiltInTextures` — `Tsukino.BuiltIn/include/Tsukino/BuiltIn/BuiltInTextures.hpp`
 - `Tsukino::BuiltIn::ECS::AmbientParticleComponent` — `Tsukino.BuiltIn/include/Tsukino/BuiltIn/ECS/Component/AmbientParticleComponent.hpp`
 - `Tsukino::BuiltIn::ECS::AnimationControllerComponent` — `Tsukino.BuiltIn/include/Tsukino/BuiltIn/ECS/Component/AnimationControllerComponent.hpp`
 - `Tsukino::BuiltIn::ECS::AnimationControllerComponent::NextAnimation` — `Tsukino.BuiltIn/include/Tsukino/BuiltIn/ECS/Component/AnimationControllerComponent.hpp`
@@ -324,7 +325,7 @@
 - `Tsukino::EngineIntegration::PrimitiveShape`（列挙型）— `Tsukino.EngineIntegration/include/Tsukino/EngineIntegration/Scene/SceneHelpers.hpp`
 - `Tsukino::BuiltIn::ECS::DirectionalLightSystem`（型の別名）— `Tsukino.EngineIntegration/include/Tsukino/EngineIntegration/ECS/System/LightSystem.hpp`
 - `Tsukino::BuiltIn::ECS::` の関数 ResolveBoneNodeIndex() — `Tsukino.EngineIntegration/include/Tsukino/EngineIntegration/ECS/BoneLookup.hpp`
-- `Tsukino::EngineIntegration::` の関数 AddCamera(), AddDefaultSystems(), AddDirectionalLight(), AttachPrimitive(), CreatePrimitive(), GetEngineContext(), LoadAsset(), PlayAudio() — `Tsukino.EngineIntegration/include/Tsukino/EngineIntegration/Scene/SceneHelpers.hpp`
+- `Tsukino::EngineIntegration::` の関数 AddCamera(), AddDefaultSystems(), AddDefaultUISystems(), AddDirectionalLight(), AddUICamera(), AttachPrimitive(), CreatePrimitive(), CreateUIPanel(), CreateUIText(), GetEngineContext(), LoadAsset(), PlayAudio() — `Tsukino.EngineIntegration/include/Tsukino/EngineIntegration/Scene/SceneHelpers.hpp`
 
 ## Tsukino.GraphicsCommon — [`api/Tsukino.GraphicsCommon.md`](api/Tsukino.GraphicsCommon.md)
 

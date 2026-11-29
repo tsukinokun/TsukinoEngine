@@ -15,5 +15,6 @@ namespace Tsukino::BuiltIn {
         shaders.Initialize(assetManager);
         fonts.Initialize(assetManager);
         models.Initialize(assetManager);
+        textures.Initialize(assetManager);
     }
 }    // namespace Tsukino::BuiltIn

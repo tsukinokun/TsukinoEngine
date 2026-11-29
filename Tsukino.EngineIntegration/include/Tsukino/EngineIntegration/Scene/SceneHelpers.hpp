@@ -113,4 +113,69 @@ namespace Tsukino::EngineIntegration {
     //! @note  名前が PlaySound でないのは、Windows の mmsystem.h が PlaySound をマクロで定義しているため
     //--------------------------------------------------------------
     bool PlayAudio(Tsukino::ECS::Scene& scene, Tsukino::Asset::AssetHandle sound, float volume = 1.0f, bool loop = false);
+
+    //--------------------------------------------------------------
+    //! @brief 画面 UI（スプライト・文字・クリック）に要る組み込みシステムを、正しい順番でまとめて登録します。
+    //! @param scene [in,out] 登録先のシーン
+    //! @note  AddDefaultSystems と一緒に呼ぶ（Transform・Camera・Script はそちらが登録する）。
+    //!        Interaction(-6) → ScrollView(-5) → Slider・Toggle・ButtonSound(-4) → UITween(-3) → [Script(-1)] …
+    //!        → Font(7) → Sprite(8) の順。マウスの判定が Script より前なので、onUpdate で同じフレームの
+    //!        PointerTargetComponent::clicked を読める
+    //--------------------------------------------------------------
+    void AddDefaultUISystems(Tsukino::ECS::Scene& scene);
+
+    //--------------------------------------------------------------
+    //! @brief 画面 UI のカメラを置きます。
+    //! @param scene               [in,out] 置き先のシーン
+    //! @param referenceResolution [in]     UI を作る基準の解像度（UI の座標の幅と高さ）
+    //! @return カメラのエンティティ
+    //! @note  UI の座標は左上が (0, 0)、右下が referenceResolution。ウィンドウの大きさが違っても縦横比を保って
+    //!        拡大し、真ん中に寄せる。(0, 0) を渡すと UI の座標 ＝ 画面のピクセル。
+    //!        3D のメインカメラ（AddCamera）とは別に置く（isPrimary = false の正射影カメラ）
+    //--------------------------------------------------------------
+    Tsukino::ECS::Entity AddUICamera(Tsukino::ECS::Scene&  scene,
+                                     const hlslpp::float2& referenceResolution = hlslpp::float2(1280.0f, 720.0f));
+
+    //--------------------------------------------------------------
+    //! @brief 単色の四角（板・ボタン・仮の絵）を画面 UI に置きます。
+    //! @param scene     [in,out] 置き先のシーン
+    //! @param position  [in]     左上の位置（UI の座標。parent があればその左上からのずれ）
+    //! @param size      [in]     幅と高さ
+    //! @param color     [in]     色（RGBA。A が 0 なら見えないが、clickable ならクリックは受ける）
+    //! @param parent    [in]     親（entt::null なら無し）。親を動かすと子も付いてくる
+    //! @param sortOrder [in]     前後（大きいほど手前。文字とも同じ軸で比べる）
+    //! @param clickable [in]     true なら PointerTargetComponent を付ける（hovered・clicked を毎フレーム受け取る）
+    //! @return 置いたエンティティ（TransformComponent・UIRectComponent・SpriteComponent、clickable なら PointerTargetComponent）
+    //! @note  画像は組み込みの白（BuiltInTextures::white）。色は後から SpriteComponent::tintColor で変えられる。
+    //!        基準点（UIRectComponent::pivot）は左上。真ん中で拡大させたいときは pivot と位置を自分で直す
+    //--------------------------------------------------------------
+    Tsukino::ECS::Entity CreateUIPanel(Tsukino::ECS::Scene&  scene,
+                                       const hlslpp::float2& position,
+                                       const hlslpp::float2& size,
+                                       const hlslpp::float4& color,
+                                       Tsukino::ECS::Entity  parent    = entt::null,
+                                       int                   sortOrder = 0,
+                                       bool                  clickable = false);
+
+    //--------------------------------------------------------------
+    //! @brief 文字を画面 UI に置きます。
+    //! @param scene     [in,out] 置き先のシーン
+    //! @param text      [in]     文字列（UTF-8。日本語可）
+    //! @param position  [in]     左上の位置（UI の座標。parent があればその左上からのずれ）
+    //! @param color     [in]     色（RGBA）
+    //! @param parent    [in]     親（entt::null なら無し）
+    //! @param sortOrder [in]     前後（大きいほど手前。板の上に出すなら板より大きくする）
+    //! @param boxSize   [in]     (0, 0) なら position から左上揃えで書く。大きさを渡すと、その四角の真ん中に揃え、幅で折り返す
+    //! @param scale     [in]     文字の拡大率（FontComponent::scale）
+    //! @return 置いたエンティティ（TransformComponent・FontComponent、boxSize があれば UIRectComponent）
+    //! @note  フォントは組み込みの日本語フォント。文字は後から FontComponent::text を書き換えれば変わる
+    //--------------------------------------------------------------
+    Tsukino::ECS::Entity CreateUIText(Tsukino::ECS::Scene&  scene,
+                                      const std::string&    text,
+                                      const hlslpp::float2& position,
+                                      const hlslpp::float4& color     = hlslpp::float4(1.0f, 1.0f, 1.0f, 1.0f),
+                                      Tsukino::ECS::Entity  parent    = entt::null,
+                                      int                   sortOrder = 1,
+                                      const hlslpp::float2& boxSize   = hlslpp::float2(0.0f, 0.0f),
+                                      float                 scale     = 1.0f);
 }    // namespace Tsukino::EngineIntegration
