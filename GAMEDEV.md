@@ -3,6 +3,36 @@
 Everything needed to write game code is here. **Write from this file alone; do not open engine headers, .cpp files or recipes first.**
 Only if something is missing, see "Looking further" at the end. Never read `External/` (Jolt, entt, bgfx, ...).
 
+## Starting a game repository
+
+Add the engine as a submodule at `External/TsukinoEngine` and use the `premake5.lua` from README.md ("自作ゲームからエンジンを使う");
+add `targetdir ("bin/%{cfg.buildcfg}")`, `files { "src/**.cpp", "src/**.hpp" }`, `includedirs { "src" }`.
+`build.bat`: same as the engine's, but run `External\TsukinoEngine\vendor\premake5.exe vs2022` from the game root on every build
+(new files are picked up) and build `.build\<Game>.sln`. The first game build compiles the whole engine again (10–15 min); later builds take seconds.
+Debug runs with the game root as working directory. `main` (one file, include `<SDL3/SDL_main.h>` there only):
+
+```cpp
+int main(int, char*[]) {
+    Tsukino::Core::Log::SetLogFile("Logs/Game.log");             // first, or warnings are invisible outside a debugger
+    Tsukino::EngineIntegration::EngineIntegration engine;        // <Tsukino/EngineIntegration/EngineIntegration.hpp>
+    if(!engine.Initialize(1280, 720, "Title")) return EXIT_FAILURE;
+    Tsukino::EngineIntegration::EngineAPI api(engine.GetContext());   // <Tsukino/EngineIntegration/EngineAPI.hpp>
+    api.ChangeScene(std::make_unique<MyScene>());
+    auto last = std::chrono::steady_clock::now();
+    while(api.ProcessMessages()) {
+        auto now = std::chrono::steady_clock::now();
+        float dt = std::min(std::chrono::duration<float>(now - last).count(), 1.0f / 15.0f);   // measured, clamped
+        last = now;
+        api.Update(dt);
+        api.Render();
+    }
+    return 0;
+}
+```
+
+Check a run without a person: add a `--frames=N` argument that breaks the loop, then read the log; screenshots with
+`Tools/Diagnostics/capture-window.ps1 -Exe <exe> -Cwd <game root> -Out Logs/shot.png [-Arg "..."] [-Wait 10]`.
+
 ## Writing a scene (no custom System classes or extra headers needed)
 
 A scene derives from `GameSceneBase`: build it in `OnInitialize(EngineAPI&)`, and `OnUpdate(EngineAPI&, float dt)` calls `m_scene.Update(dt);`.
@@ -92,6 +122,49 @@ background `GetEngineContext(scene).renderer->SetClearColor(r, g, b, 1)` / log `
   distance to the subject); otherwise most of the scene casts no shadow, and the log warns `ShadowPass: N of M shadow casters
   are outside every cascade`. In a Prefab: `"shadow": { "distance": 1400, "splitStart": 400 }`.
 - **Destroy is deferred**: `IsValid` stays true for the rest of the frame. Keep your own count. Never call `Registry::DestroyEntity` (immediate) in a system.
+
+## 2D / screen UI (sprites, text, clicks)
+
+Screen UI needs both system sets, a UI camera, and is placed in **UI coordinates: top-left (0,0), bottom-right = reference resolution**
+(the window is fitted keeping the aspect ratio). Panels and text are ordinary entities; parent them to move them together.
+
+```cpp
+#include <Tsukino/BuiltIn/ECS/Component/PointerTargetComponent.hpp>
+#include <Tsukino/BuiltIn/ECS/Component/SpriteComponent.hpp>
+
+AddDefaultSystems(m_scene);                       // still needed: Transform, Camera, Script, Audio
+AddDefaultUISystems(m_scene);                     // Interaction -6 … UITween -3, Font 7, Sprite 8
+AddUICamera(m_scene, hlslpp::float2(1280, 720));  // no AddCamera / light needed for a 2D-only game
+Entity card  = CreateUIPanel(m_scene, hlslpp::float2(40, 450), hlslpp::float2(180, 220), hlslpp::float4(0.3f, 0.4f, 0.35f, 1),
+                             entt::null, /*sortOrder*/ 2, /*clickable*/ true);
+CreateUIText(m_scene, "ジン", hlslpp::float2(0, 10), hlslpp::float4(1, 1, 1, 1), card, /*sortOrder*/ 3,
+             /*boxSize: centre + wrap inside*/ hlslpp::float2(180, 50), /*scale*/ 0.7f);
+// every frame, after m_scene.Update(dt) or in a ScriptComponent:
+if(registry.GetComponent<PointerTargetComponent>(card).clicked) { /* … */ }
+```
+
+```cpp
+void   AddDefaultUISystems(Scene&);
+Entity AddUICamera(Scene&, const float2& referenceResolution = {1280,720});   // {0,0}: UI coordinates = pixels
+Entity CreateUIPanel(Scene&, const float2& topLeft, const float2& size, const float4& color,
+                     Entity parent = entt::null, int sortOrder = 0, bool clickable = false);   // white built-in texture tinted by color
+Entity CreateUIText(Scene&, const std::string& text, const float2& topLeft, const float4& color = {1,1,1,1},
+                    Entity parent = entt::null, int sortOrder = 1, const float2& boxSize = {0,0}, float scale = 1);
+```
+
+- Positions are the **top-left corner**, relative to the parent's top-left when there is a parent (helpers set `UIRectComponent::pivot` to 0,0).
+- **Front/back is `sortOrder` only** (higher = in front), shared by sprites and text. Give text a higher `sortOrder` than its panel or it is hidden.
+- **A sprite with no texture draws nothing.** For plain colours use `CreateUIPanel` (or `builtinAssets->textures.white` + `tintColor`).
+  Images: `sprite.textureHandle = LoadAsset(scene, "Assets/Textures/x.png")` (png/jpg are converted and cached on first load).
+- Change colour later with `SpriteComponent::tintColor`, text with `FontComponent::text` / `color`. Text uses the built-in Japanese font.
+- **Colours are linear**, not the sRGB values a colour picker shows: `tintColor` / font `color` are converted to sRGB on output, so
+  picked values look washed out (0.16 shows as about 0.44). Convert each channel with `std::pow(c, 2.2f)` (alpha unchanged).
+- `PointerTargetComponent` (`hovered` `clicked` `pressed` `hoverEntered` `hoverExited`) is written by InteractionSystem for the topmost
+  sprite under the mouse only: a panel in front (e.g. a dimming overlay) blocks clicks to everything behind it
+  (`SpriteComponent::raycastTarget = false` lets clicks through). Clicks on a child sprite go to the nearest ancestor with the component.
+- `clicked` is true only in the frame the button went down. Destroying and re-creating UI in response is fine (destroy is deferred).
+- Other UI parts (code only, not in Prefab JSON): `UITweenComponent` `UIButtonFeedbackComponent` `UIToggleComponent` `UISliderComponent`
+  `ScrollViewComponent` `UIClipComponent` `UICanvasGroupComponent` (alpha of a subtree) — see their headers via `Docs/api-index.md`.
 
 ## Custom shader
 
