@@ -131,6 +131,10 @@ CMake が見つからないと `find-cmake.cmd : error TSUKINO0001` で止まる
   書き換えるだけでよく、既にある文字も次のフレームから変わる。組み込みは `Tsukino.BuiltIn/Assets/Fonts/Default.dfont`（Noto Sans CJK JP）
 - **`.dfont` の書き方**: UTF-8 の `キー = 値` の行。`SourceFile`（必須。`.dfont` からの相対パスの `.otf` / `.ttf`）・`FaceName`・
   `Size`（既定 32）。キャッシュは `Cache/<同じパス>.dfont`
+- **キャッシュの出力先**: `Cache/` の下の相対パスは `FileSystem::ToCacheRelativePath` で作る（必ず相対パスになる）。
+  `Cache / ToEngineRelativePath(...)` は、エンジンの素材がジャンクションでエンジンルートの外を指すと絶対パスのまま返ることがあり、
+  ソースへ書き込んでしまう。ソースとキャッシュの拡張子が同じ物（`.dfont`・`.ktx`・`.mtl` など）は、書き込む前に
+  `FileSystem::IsSameFile(ソース, 出力)` で同じ実体でないことを確かめる
 - **キャッシュ（`Cache/`）が作り直される条件**（`AssetManager::Load`）: キャッシュが無い／ソースの更新日時がキャッシュより新しい／
   テクスチャの規則とキャッシュの形式・ミップの有無が違う。**`.dfont` が指す `.otf` を差し替えただけでは作り直されない**
   （`.dfont` の日時しか見ない）ので、`.dfont` を保存し直すか `Cache/` の該当ファイルを消す。ソースが無いときは古いキャッシュをそのまま使う。

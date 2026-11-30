@@ -96,9 +96,13 @@ namespace Tsukino::Asset {
         options.generateMips     = true;
         options.compressedFormat = m_rules ? m_rules->Resolve(Tsukino::GraphicsCommon::TextureFormat::BC1) : Tsukino::GraphicsCommon::TextureFormat::BC1;
 
-        Tsukino::Core::Path tempPath = Tsukino::IO::FileSystem::ToEngineRelativePath(inputPath);
+        Tsukino::Core::Path tempPath = Tsukino::IO::FileSystem::ToCacheRelativePath(inputPath);
         tempPath.replace_extension(".tcc");
         const Tsukino::Core::Path outputPath = outputDirectory / tempPath;
+        if(Tsukino::IO::FileSystem::IsSameFile(fullInputPath, outputPath)) {
+            Tsukino::Core::Log::Error("CubemapImporter: The output path is the source file itself. Not writing: " + outputPath.string());
+            return false;
+        }
 
         if(!Detail::WriteCubemapKtx(outputPath, faces, options)) {
             Tsukino::Core::Log::Error("CubemapImporter: Failed to save: " + outputPath.string());

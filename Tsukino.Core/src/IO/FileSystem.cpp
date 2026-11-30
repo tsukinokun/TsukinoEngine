@@ -38,6 +38,57 @@ namespace Tsukino::IO {
             size = 0;
             return SDL_LoadFile(path.string().c_str(), &size);
         }
+
+        //-------------------------------------------------------------
+        //! 相対パスが root の下を指すか（空・"."・".." で始まる物は外）を確かめます。
+        //! @param  [in] rel 確かめる相対パス
+        //! @return root の下を指していれば true
+        //-------------------------------------------------------------
+        bool IsInsideRelative(const std::filesystem::path& rel) noexcept {
+            if(rel.empty() || rel.is_absolute())
+                return false;
+            const std::filesystem::path& first = *rel.begin();
+            return first != std::filesystem::path(u8"..") && first != std::filesystem::path(u8".");
+        }
+
+        //-------------------------------------------------------------
+        //! 絶対パス src を root からの相対パスにします。
+        //! まずリンクを解決せずに字面で比べ、だめなときだけ実体（リンク先）で比べます。
+        //! 字面を先にするのは、root の下のフォルダがジャンクションで root の外を指すとき、
+        //! 実体で比べると ".." 始まりになり、root の下の物と判定できないためです。
+        //! @param  [in]  src  絶対パス
+        //! @param  [in]  root 基準のフォルダ
+        //! @param  [out] rel  root からの相対パス（true のときだけ有効）
+        //! @return src が root の下にあれば true
+        //-------------------------------------------------------------
+        bool RelativeUnder(const std::filesystem::path& src, const std::filesystem::path& root, std::filesystem::path& rel) {
+            if(root.empty())
+                return false;
+
+            rel = src.lexically_normal().lexically_relative(root.lexically_normal());
+            if(IsInsideRelative(rel))
+                return true;
+
+            std::error_code ec;
+            rel = std::filesystem::relative(src, root, ec);
+            return !ec && IsInsideRelative(rel);
+        }
+
+        //-------------------------------------------------------------
+        //! 相対パスの中の ".." を "__" に置き換え、基準のフォルダの外を指さないようにします。
+        //! @param  [in] rel 相対パス（lexically_normal 済み）
+        //! @return 置き換えた相対パス
+        //-------------------------------------------------------------
+        std::filesystem::path EscapeParentElements(const std::filesystem::path& rel) {
+            std::filesystem::path result;
+            for(const std::filesystem::path& element : rel) {
+                if(element == std::filesystem::path(u8".."))
+                    result /= u8"__";
+                else if(element != std::filesystem::path(u8".") && !element.empty())
+                    result /= element;
+            }
+            return result;
+        }
     }    // namespace
 
     //-------------------------------------------------------------
@@ -229,15 +280,55 @@ namespace Tsukino::IO {
             return maybeAbsolutePath;
         }
 
-        const std::filesystem::path engineRoot = GetEngineAssetRootPath().ToStdPath();
-        std::error_code             ec;
-        const std::filesystem::path rel = std::filesystem::relative(srcFsPath, engineRoot, ec);
-        if(ec || rel.empty() || rel.native()[0] == '.') {
+        std::filesystem::path rel;
+        if(!RelativeUnder(srcFsPath, GetEngineAssetRootPath().ToStdPath(), rel)) {
             // エンジンルート配下でない絶対パスは変換できないためそのまま返す
             return maybeAbsolutePath;
         }
 
         return Tsukino::Core::Path(rel);
+    }
+
+    //---------------------------------------------------------
+    //! @brief  キャッシュフォルダの下に組み込むための相対パスへ変換する
+    //---------------------------------------------------------
+    Tsukino::Core::Path FileSystem::ToCacheRelativePath(const Tsukino::Core::Path& sourcePath) {
+        const std::filesystem::path srcFsPath = sourcePath.ToStdPath();
+        if(!srcFsPath.is_absolute()) {
+            // ".." でキャッシュフォルダの外へ出ないようにする
+            return Tsukino::Core::Path(EscapeParentElements(srcFsPath.lexically_normal()));
+        }
+
+        std::filesystem::path rel;
+        if(RelativeUnder(srcFsPath, GetEngineAssetRootPath().ToStdPath(), rel))
+            return Tsukino::Core::Path(rel);
+        if(RelativeUnder(srcFsPath, GetAssetRootPath().ToStdPath(), rel))
+            return Tsukino::Core::Path(rel);
+
+        //---------------------------------------------------------
+        // どちらのルートの下でもない絶対パス。ドライブ名（"C:"・"\\server\share"）を
+        // フォルダ名に使える形にして、"External/<ドライブ>/<残り>" へ置く
+        //---------------------------------------------------------
+        std::string rootName = Tsukino::Core::Path(srcFsPath.root_name()).string();
+        std::string drive;
+        for(const char c : rootName) {
+            if(c != ':' && c != '/' && c != '\\')
+                drive += c;
+        }
+        if(drive.empty())
+            drive = "Root";
+
+        return Tsukino::Core::Path(std::filesystem::path(u8"External") / std::filesystem::path(std::u8string(drive.begin(), drive.end()))
+                                   / EscapeParentElements(srcFsPath.relative_path().lexically_normal()));
+    }
+
+    //---------------------------------------------------------
+    //! @brief  2つのパスが同じ実体を指すか判定する
+    //---------------------------------------------------------
+    bool FileSystem::IsSameFile(const Tsukino::Core::Path& a, const Tsukino::Core::Path& b) noexcept {
+        std::error_code ec;
+        const bool      same = std::filesystem::equivalent(a.ToStdPath(), b.ToStdPath(), ec);
+        return !ec && same;
     }
 
     //---------------------------------------------------------

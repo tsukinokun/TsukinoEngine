@@ -19,7 +19,12 @@ namespace Tsukino::Asset {
         Tsukino::Core::Path baseDir           = Tsukino::IO::FileSystem::GetAssetRootPath();
         Tsukino::Core::Path absoluteInputPath = baseDir / inputPath;
 
-        Tsukino::Core::Path outputPath = outputDirectory / inputPath;
+        Tsukino::Core::Path outputPath = outputDirectory / Tsukino::IO::FileSystem::ToCacheRelativePath(inputPath);
+        // ソースとキャッシュの拡張子が同じなので、出力先がソース自身なら書き込まない
+        if(Tsukino::IO::FileSystem::IsSameFile(absoluteInputPath, outputPath)) {
+            Tsukino::Core::Log::Error("EffectImporter: The output path is the source file itself. Not writing: " + outputPath.string());
+            return false;
+        }
 
         // 出力先を作れないまま書き込みへ進むと、失敗が原因から遠い場所で
         // 「キャッシュが無い」として現れるため、ここで止める

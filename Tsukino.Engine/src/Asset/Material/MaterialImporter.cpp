@@ -166,7 +166,12 @@ namespace Tsukino::Asset {
         //--------------------------------------------------------------
         // キャッシュへ書き出す（ソースと同じ相対パス。中身は MaterialData の cereal バイナリ）
         //--------------------------------------------------------------
-        const Tsukino::Core::Path outputPath = outputDirectory / Tsukino::IO::FileSystem::ToEngineRelativePath(inputPath);
+        const Tsukino::Core::Path outputPath = outputDirectory / Tsukino::IO::FileSystem::ToCacheRelativePath(inputPath);
+        // ソースとキャッシュの拡張子が同じなので、出力先がソース自身なら書き込まない
+        if(Tsukino::IO::FileSystem::IsSameFile(absoluteInputPath, outputPath)) {
+            Tsukino::Core::Log::Error("MaterialImporter: The output path is the source file itself. Not writing: " + outputPath.string());
+            return false;
+        }
         if(!Tsukino::IO::FileSystem::CreateDirectories(outputPath.parent_path())) {
             Tsukino::Core::Log::Error("MaterialImporter: Failed to create the output directory: " + outputPath.parent_path().string());
             return false;
