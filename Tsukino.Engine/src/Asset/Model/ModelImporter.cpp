@@ -209,9 +209,9 @@ namespace Tsukino::Asset {
 
         //--------------------------------------------------------------
         // 出力パスの構築
-        // (inputPathが絶対パスの場合はToEngineRelativePath()で相対パスに戻してから結合する)
+        // (inputPathが絶対パスの場合はToCacheRelativePath()で相対パスに戻してから結合する)
         //--------------------------------------------------------------
-        Tsukino::Core::Path tempPath = Tsukino::IO::FileSystem::ToEngineRelativePath(inputPath);
+        Tsukino::Core::Path tempPath = Tsukino::IO::FileSystem::ToCacheRelativePath(inputPath);
         tempPath.replace_extension(".tsm");
         Tsukino::Core::Path outputPath = outputDirectory / tempPath;
 
@@ -434,7 +434,7 @@ namespace Tsukino::Asset {
             // ミップマップを作り、BC3 で圧縮して KTX で保存する（4の倍数の大きさへは書き出しがそろえる）
             //--------------------------------------------------------------
             const std::string         ktxFilename       = modelBaseName + "_" + std::to_string(i) + ".ktx";
-            const Tsukino::Core::Path relativeInputPath = Tsukino::IO::FileSystem::ToEngineRelativePath(inputPath);
+            const Tsukino::Core::Path relativeInputPath = Tsukino::IO::FileSystem::ToCacheRelativePath(inputPath);
             const Tsukino::Core::Path tsmDir            = (outputDirectory / relativeInputPath).parent_path();
             const Tsukino::Core::Path ktxPath           = tsmDir / ktxFilename;
 

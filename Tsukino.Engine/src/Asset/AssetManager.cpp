@@ -225,6 +225,18 @@ namespace Tsukino::Asset {
         auto importerIt   = m_importers.find(type);    // 対応するインポーターを検索
         bool usedOldCache = false;                     // 作り直さずに既存のキャッシュを使ったか
         if(importerIt != m_importers.end()) {
+            //------------------------------------------------
+            // インポートする種類で、キャッシュとソースが同じ実体なら、読むことも書くこともしない。
+            // ソースをキャッシュとして読んだり、インポートでソースを上書きしたりするのを防ぐ
+            // （.dfont や .ktx のようにソースとキャッシュの拡張子が同じ物で起こり得る）。
+            // 音やシェーダーのようにインポートせずソースを直接読む種類は対象外
+            //------------------------------------------------
+            if(Tsukino::IO::FileSystem::IsSameFile(Tsukino::IO::FileSystem::GetAssetRootPath() / sourceBasePath, cacheBasePath)) {
+                Tsukino::Core::Log::Error("AssetManager: The cache path points to the source file itself. Not loading: " + path.string()
+                                          + " (cache: " + cacheBasePath.string() + ")");
+                return AssetHandle::Invalid();
+            }
+
             bool shouldImport = false;    // インポートが必要かどうかのフラグ
 
             if(!Tsukino::IO::FileSystem::Exists(cacheBasePath)) {
@@ -493,7 +505,9 @@ namespace Tsukino::Asset {
         // エンジンのソースツリー内にキャッシュを書き込んでしまう。
         // それを防ぐため、絶対パスの場合はエンジンルートからの相対パスに変換してから
         // Cache/ 以下に組み込む(相対パスのまま渡される通常のゲームアセットは対象外で挙動は変わらない)。
-        Tsukino::Core::Path cacheRelativeSource = Tsukino::IO::FileSystem::ToEngineRelativePath(sourceBasePath);
+        // ToCacheRelativePath は必ず相対パスを返すので、エンジンの素材がジャンクションなどで
+        // エンジンルートの外を指していても、キャッシュは Cache/ の下に作られる
+        Tsukino::Core::Path cacheRelativeSource = Tsukino::IO::FileSystem::ToCacheRelativePath(sourceBasePath);
 
         Tsukino::Core::Path cacheBasePath = Tsukino::IO::FileSystem::GetAssetRootPath() / m_cacheFolderName / cacheRelativeSource;
 

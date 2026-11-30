@@ -134,10 +134,15 @@ namespace Tsukino::Asset {
 
         //--------------------------------------------------------------
         // outputDirectory(Cache/) に inputPath(相対) を結合して階層を維持
-        // (inputPathが絶対パスの場合はToEngineRelativePath()で相対パスに戻してから結合する)
+        // (inputPathが絶対パスの場合はToCacheRelativePath()で相対パスに戻してから結合する)
         //--------------------------------------------------------------
-        Tsukino::Core::Path outputPath = outputDirectory / Tsukino::IO::FileSystem::ToEngineRelativePath(inputPath);
+        Tsukino::Core::Path outputPath = outputDirectory / Tsukino::IO::FileSystem::ToCacheRelativePath(inputPath);
         outputPath.replace_extension(".ktx");
+        // .ktx のソースは出力と拡張子が同じなので、出力先がソース自身なら書き込まない
+        if(Tsukino::IO::FileSystem::IsSameFile(absoluteInputPath, outputPath)) {
+            Tsukino::Core::Log::Error("TextureImporter: The output path is the source file itself. Not writing: " + outputPath.string());
+            return false;
+        }
 
         //--------------------------------------------------------------
         // 色のテクスチャは sRGB、法線などのデータのテクスチャは線形として扱う（ここが最重要）。
