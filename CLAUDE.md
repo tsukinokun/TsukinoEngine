@@ -126,6 +126,18 @@ CMake が見つからないと `find-cmake.cmd : error TSUKINO0001` で止まる
   ビルドし直さずに、そのまま起動して確かめられる（Release は exe の隣へ写したものを読むので、ビルドが要る）
 - **画面の画像**: `Tools/Diagnostics/capture-window.ps1 -Exe <exe> -Cwd <作業フォルダ> -Out <png> [-Arg versus] [-Wait 30]`。
   起動して待ち、窓を PrintWindow で撮って、プロセス ID で止める
+- **既定のフォント**: `FontComponent::fontHandle` が無効な文字は `EngineContext::builtinAssets->fonts.defaultFont` で描かれる
+  （`FontRendererSystem` が毎フレーム読む）。言語ごとに字形を変えるときは、このハンドルを `assetManager->Load("….dfont")` の結果に
+  書き換えるだけでよく、既にある文字も次のフレームから変わる。組み込みは `Tsukino.BuiltIn/Assets/Fonts/Default.dfont`（Noto Sans CJK JP）
+- **`.dfont` の書き方**: UTF-8 の `キー = 値` の行。`SourceFile`（必須。`.dfont` からの相対パスの `.otf` / `.ttf`）・`FaceName`・
+  `Size`（既定 32）。キャッシュは `Cache/<同じパス>.dfont`
+- **キャッシュ（`Cache/`）が作り直される条件**（`AssetManager::Load`）: キャッシュが無い／ソースの更新日時がキャッシュより新しい／
+  テクスチャの規則とキャッシュの形式・ミップの有無が違う。**`.dfont` が指す `.otf` を差し替えただけでは作り直されない**
+  （`.dfont` の日時しか見ない）ので、`.dfont` を保存し直すか `Cache/` の該当ファイルを消す。ソースが無いときは古いキャッシュをそのまま使う。
+  拡張子の対応（png/jpg → `.ktx`、obj/fbx/gltf → `.tsm` など）は `AssetManager::ConvertToCachePath`
+- **テクスチャの取り込み規則**: `assetManager->SetTextureImportRule("Assets/Textures/UI", rule)`（パスにその文字列を含むテクスチャに効く。
+  `TextureImportRule` は `compressedFormat`・`generateMips`・`allowMipSkip`）。最初のテクスチャを読む前に呼ぶ。規則に当てはまらない物は
+  インポーターの既定のまま。sRGB か線形かはファイル名の慣習からインポーターが決める（`TextureImportRules.hpp`）
 - **整形の道具の版の違い**: 手元の clang-format の版によっては、触っていない既存の行まで「ずれ」と判定される
   （`format.py --check` で、変更前のファイルにもずれが出るかで見分けられる）。そのときは自分のファイル全体を整形せず、
   追加した行だけ周りの書き方に合わせる。`format.py` に引数を付けずに流すとエンジン全体を書き換えるので、必ずファイルを指定する
