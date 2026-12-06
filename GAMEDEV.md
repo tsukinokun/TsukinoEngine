@@ -217,6 +217,19 @@ AttachPrimitive(m_scene, entities["Center"], PrimitiveShape::Cube);   // visuals
 - `{}` attaches a component with defaults. A string value instead of an object is read as a file path. A single prefab: `factory.Instantiate(path, registry)`
   with `{"Components": {…}}`. Missing fields are logged as errors. Built-in component JSON fields: `Docs/components.md`.
 
+## Game rules and data (`Tsukino/Core`, no scene needed)
+
+| Header | Use |
+|---|---|
+| `Math/Random.hpp` | `Core::Math::Random r(seed); r.NextInt(1, 6); r.NextFloat(); r.Shuffle(v);` same seed = same sequence everywhere; serializable |
+| `Container/Graph.hpp` | `Core::Graph<Node, Edge>`: `AddNode` `AddEdge` `Links(n)` `Distances(start)` `ShortestPath(a, b, costOfEdge)` |
+| `State/StateMachine.hpp` | `Core::StateMachine<Enum, Context>`: `Configure(state, {onEnter, onUpdate, onExit})` `Start` `RequestChange` `Update` `Restore` |
+| `IO/DataTable.hpp` | `IO::DataTable<Row>`: `Load("Assets/Data/Items.json", "items")` then `Find(id)`; mistakes fail with the row's id (`Error()`) |
+| `Testing/UnitTest.hpp` | `TEST(Name) { CHECK(x == 1); }` and `return Tsukino::Core::Testing::RunAll(argc, argv);` in a `ConsoleApp` with `tsukino_link()` |
+
+A `DataTable` row needs `std::string id` and a free `load(Archive&, Row&)` in its own namespace that reads every field **except** `id`.
+Use `TryLoadJson` (`IO/JsonFile.hpp`) instead for settings whose fields may be omitted.
+
 ## Looking further (only if not covered above)
 
 1. `Docs/api-index.md` (every public type → header) → that one header / `Docs/components.md`

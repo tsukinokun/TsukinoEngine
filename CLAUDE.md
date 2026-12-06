@@ -94,6 +94,7 @@ CMake が見つからないと `find-cmake.cmd : error TSUKINO0001` で止まる
 `vendor\premake5.exe vs2022` を通し直す。
 
 ソースファイルを新規追加したときだけ premake の再生成が要る（`open.bat`）。
+単体テストは `bin\Debug\Tsukino.Tests.exe`（`Tsukino.Tests/src`。終了コード 0 なら全部成功）。
 ドキュメント / マニフェスト生成は `generate-docs.bat`。
 
 描画は bgfx（`Tsukino.Renderer/src/Bgfx`）。シェーダーは bgfx の `.sc` で書き、

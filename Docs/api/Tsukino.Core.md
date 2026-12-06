@@ -219,8 +219,14 @@
   - name, averageMs
 - **Tsukino::Core::DebugTools::ScopedProfileTimer** — `Tsukino.Core/include/Tsukino/Core/DebugTools/FrameProfiler.hpp`
   - ScopedProfileTimer(), ~ScopedProfileTimer(), ScopedProfileTimer(), operator=()
+- **Tsukino::Core::Graph** — `Tsukino.Core/include/Tsukino/Core/Container/Graph.hpp`
+  - kUnreachable, AddNode(), AddEdge(), AddDirectedEdge(), NodeCount(), EdgeCount(), Node(), Edge(), Links(), Distances(), ShortestPath()
+- **Tsukino::Core::Graph::Link** — `Tsukino.Core/include/Tsukino/Core/Container/Graph.hpp`
+  - to, edge
 - **Tsukino::Core::Log** — `Tsukino.Core/include/Tsukino/Core/Log.hpp`
   - Info(), Warn(), Error(), SetLogFile(), CloseLogFile()
+- **Tsukino::Core::Math::Random** — `Tsukino.Core/include/Tsukino/Core/Math/Random.hpp`
+  - Random(), NextU32(), NextIndex(), NextInt(), NextFloat(), Shuffle(), operator==(), serialize()
 - **Tsukino::Core::Math::matrix** — `Tsukino.Core/include/Tsukino/Core/Math/Matrix.hpp`
   - identity(), translate(), translate(), scale(), scale(), scale(), rotateX(), rotateY(), rotateZ(), rotateXYZ(), rotateAxis(), lookAtLH(), perspectiveFovLH(), perspectiveFovInfiniteFarPlaneLH(), orthographicOffCenterLH(), fromQuaternion(), rotate(), decomposePositionRotation(), matrix()
 - **Tsukino::Core::Path** — `Tsukino.Core/include/Tsukino/Core/Path.hpp`
@@ -229,6 +235,14 @@
   - Schedule(), Update(), Clear(), IsBusy()
 - **Tsukino::Core::Sequencer::Entry** — `Tsukino.Core/include/Tsukino/Core/Time/Sequencer.hpp`
   - time, order, callback
+- **Tsukino::Core::StateMachine** — `Tsukino.Core/include/Tsukino/Core/State/StateMachine.hpp`
+  - Configure(), Start(), Restore(), RequestChange(), Update(), ApplyPending(), Current(), IsIn()
+- **Tsukino::Core::StateMachine::Handlers** — `Tsukino.Core/include/Tsukino/Core/State/StateMachine.hpp`
+  - onEnter, onUpdate, onExit
+- **Tsukino::Core::Testing::Registrar** — `Tsukino.Core/include/Tsukino/Core/Testing/UnitTest.hpp`
+  - Registrar()
+- **Tsukino::Core::Testing::TestCase** — `Tsukino.Core/include/Tsukino/Core/Testing/UnitTest.hpp`
+  - name, function
 - **Tsukino::Core::Window** — `Tsukino.Core/include/Tsukino/Core/Window.hpp`
   - Window(), ~Window(), Window(), operator=(), Create(), ProcessMessages(), SetInputCallback(), SetResizeCallback(), SetFocusLostCallback(), SetLifecycleCallback(), GetSafeArea(), IsInBackground(), SetHitTestCallback(), GetSDLWindow(), GetNativeHandle(), GetWidth(), GetHeight(), SetTopmost(), IsTopmost(), SetUpdateMode(), SetClickThroughEnabled(), UpdateClickThroughFromHitTest(), EnqueueInput(), SetFullscreen(), SetCursorVisible(), IsFocused(), CenterCursor()
 - **Tsukino::Core::Window::SafeArea** — `Tsukino.Core/include/Tsukino/Core/Window.hpp`
@@ -247,6 +261,10 @@
   - CreateEntity(), DestroyEntity(), QueueDestroy(), FlushDestroyQueue(), Clear(), OnConstruct(), OnDestroy(), AddComponent(), GetComponent(), HasComponent(), try_get(), RemoveComponent(), View(), SetContext(), GetContext(), HasContext(), RemoveContext(), IsValid()
 - **Tsukino::ECS::ScopedConnection** — `Tsukino.Core/include/Tsukino/Core/ECS/Event/ScopedConnection.hpp`
   - ScopedConnection(), ScopedConnection(), ScopedConnection(), operator=(), ScopedConnection(), operator=(), ~ScopedConnection(), Disconnect(), IsConnected()
+- **Tsukino::IO::DataTable** — `Tsukino.Core/include/Tsukino/Core/IO/DataTable.hpp`
+  - Load(), LoadFromText(), IndexOf(), Find(), Rows(), Error()
+- **Tsukino::IO::DataTableDetail::RowReader** — `Tsukino.Core/include/Tsukino/Core/IO/DataTable.hpp`
+  - row, load()
 - **Tsukino::IO::FileSystem** — `Tsukino.Core/include/Tsukino/Core/IO/FileSystem.hpp`
   - ReadBinary(), ReadBinaryHead(), ReadText(), WriteBinary(), WriteText(), Exists(), CreateDirectories(), GetLastWriteTime(), GetAssetRootPath(), GetEngineAssetRootPath(), ToEngineRelativePath(), ToCacheRelativePath(), IsSameFile(), GetUserDataPath()
 - **Tsukino::IO::FileWatcher** — `Tsukino.Core/include/Tsukino/Core/IO/FileWatcher.hpp`
@@ -480,6 +498,15 @@
 | `float ToDegrees(float radians)` | 弧度法を度数法に変換する関数 |
 | `float ToRadians(float degrees)` | 度数法を弧度法に変換する関数 |
 
+### Tsukino::Core::Testing — `Tsukino.Core/include/Tsukino/Core/Testing/UnitTest.hpp`
+
+| シグネチャ | 説明 |
+|---|---|
+| `std::vector< TestCase > & Cases()` |  |
+| `void Check(bool condition, const char *expression, const char *file, int line)` |  |
+| `int & FailureCount()` |  |
+| `int RunAll(int argc, char *argv[])` |  |
+
 ### Tsukino::Core::Utf8 — `Tsukino.Core/include/Tsukino/Core/Utf8.hpp`
 
 | シグネチャ | 説明 |
@@ -501,6 +528,12 @@
 |---|---|
 | `template <class Archive> void load_minimal(const Archive &, EntityRef &ref, const std::string &value)` | cereal用：読み込み処理（localNameのみを読み込む。entityの解決はEntityRefResolverArchiveが行う） |
 | `template <class Archive> std::string save_minimal(const Archive &, const EntityRef &ref)` | cereal用：保存処理（localNameのみを書き出す） |
+
+### Tsukino::IO::DataTableDetail — `Tsukino.Core/include/Tsukino/Core/IO/DataTable.hpp`
+
+| シグネチャ | 説明 |
+|---|---|
+| `template <class Archive, class TRow> void CallLoad(Archive &archive, TRow &row)` |  |
 
 ### Tsukino::IO::HotReload — `Tsukino.Core/include/Tsukino/Core/IO/HotReload.hpp`
 

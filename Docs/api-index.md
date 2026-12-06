@@ -147,11 +147,18 @@
 - `Tsukino::Core::DebugTools::FrameProfiler` — `Tsukino.Core/include/Tsukino/Core/DebugTools/FrameProfiler.hpp`
 - `Tsukino::Core::DebugTools::FrameProfiler::SystemTiming` — `Tsukino.Core/include/Tsukino/Core/DebugTools/FrameProfiler.hpp`
 - `Tsukino::Core::DebugTools::ScopedProfileTimer` — `Tsukino.Core/include/Tsukino/Core/DebugTools/FrameProfiler.hpp`
+- `Tsukino::Core::Graph` — `Tsukino.Core/include/Tsukino/Core/Container/Graph.hpp`
+- `Tsukino::Core::Graph::Link` — `Tsukino.Core/include/Tsukino/Core/Container/Graph.hpp`
 - `Tsukino::Core::Log` — `Tsukino.Core/include/Tsukino/Core/Log.hpp`
+- `Tsukino::Core::Math::Random` — `Tsukino.Core/include/Tsukino/Core/Math/Random.hpp`
 - `Tsukino::Core::Math::matrix` — `Tsukino.Core/include/Tsukino/Core/Math/Matrix.hpp`
 - `Tsukino::Core::Path` — `Tsukino.Core/include/Tsukino/Core/Path.hpp`
 - `Tsukino::Core::Sequencer` — `Tsukino.Core/include/Tsukino/Core/Time/Sequencer.hpp`
 - `Tsukino::Core::Sequencer::Entry` — `Tsukino.Core/include/Tsukino/Core/Time/Sequencer.hpp`
+- `Tsukino::Core::StateMachine` — `Tsukino.Core/include/Tsukino/Core/State/StateMachine.hpp`
+- `Tsukino::Core::StateMachine::Handlers` — `Tsukino.Core/include/Tsukino/Core/State/StateMachine.hpp`
+- `Tsukino::Core::Testing::Registrar` — `Tsukino.Core/include/Tsukino/Core/Testing/UnitTest.hpp`
+- `Tsukino::Core::Testing::TestCase` — `Tsukino.Core/include/Tsukino/Core/Testing/UnitTest.hpp`
 - `Tsukino::Core::Window` — `Tsukino.Core/include/Tsukino/Core/Window.hpp`
 - `Tsukino::Core::Window::SafeArea` — `Tsukino.Core/include/Tsukino/Core/Window.hpp`
 - `Tsukino::ECS::EntityRef` — `Tsukino.Core/include/Tsukino/Core/ECS/EntityRef/EntityRef.hpp`
@@ -161,6 +168,8 @@
 - `Tsukino::ECS::ISystem` — `Tsukino.Core/include/Tsukino/Core/ECS/System/ISystem.hpp`
 - `Tsukino::ECS::Registry` — `Tsukino.Core/include/Tsukino/Core/ECS/Registry/Registry.hpp`
 - `Tsukino::ECS::ScopedConnection` — `Tsukino.Core/include/Tsukino/Core/ECS/Event/ScopedConnection.hpp`
+- `Tsukino::IO::DataTable` — `Tsukino.Core/include/Tsukino/Core/IO/DataTable.hpp`
+- `Tsukino::IO::DataTableDetail::RowReader` — `Tsukino.Core/include/Tsukino/Core/IO/DataTable.hpp`
 - `Tsukino::IO::FileSystem` — `Tsukino.Core/include/Tsukino/Core/IO/FileSystem.hpp`
 - `Tsukino::IO::FileWatcher` — `Tsukino.Core/include/Tsukino/Core/IO/FileWatcher.hpp`
 - `Tsukino::IO::FileWatcher::Entry` — `Tsukino.Core/include/Tsukino/Core/IO/FileWatcher.hpp`
@@ -198,9 +207,11 @@
 - `Tsukino::Core::Math::Easing::` の関数 Clamp01(), Damp(), Evaluate(), InCubic(), InOutCubic(), InOutQuad(), InOutSine(), InQuad(), Linear(), OutBack(), OutBounce(), OutCubic(), OutElastic(), OutQuad(), Punch() — `Tsukino.Core/include/Tsukino/Core/Math/Easing.hpp`
 - `Tsukino::Core::Math::Spring::` の関数 Step() — `Tsukino.Core/include/Tsukino/Core/Math/Spring.hpp`
 - `Tsukino::Core::Math::` の関数 Intersects(), IsPointInRect(), SlerpShortestPath(), ToDegrees(), ToRadians() — `Tsukino.Core/include/Tsukino/Core/Math/MathHelper.hpp`
+- `Tsukino::Core::Testing::` の関数 Cases(), Check(), FailureCount(), RunAll() — `Tsukino.Core/include/Tsukino/Core/Testing/UnitTest.hpp`
 - `Tsukino::Core::Utf8::` の関数 Append(), CountCodepoints(), DecodeNext(), PopBack() — `Tsukino.Core/include/Tsukino/Core/Utf8.hpp`
 - `Tsukino::Core::` の関数 CreateRef() — `Tsukino.Core/include/Tsukino/Core/Memory.hpp`
 - `Tsukino::ECS::` の関数 load_minimal(), save_minimal() — `Tsukino.Core/include/Tsukino/Core/ECS/EntityRef/EntityRef.hpp`
+- `Tsukino::IO::DataTableDetail::` の関数 CallLoad() — `Tsukino.Core/include/Tsukino/Core/IO/DataTable.hpp`
 - `Tsukino::IO::HotReload::` の関数 Poll(), SetPaused(), Watch() — `Tsukino.Core/include/Tsukino/Core/IO/HotReload.hpp`
 - `Tsukino::IO::` の関数 LoadOptional() — `Tsukino.Core/include/Tsukino/Core/IO/CerealOptional.hpp`
 - `Tsukino::IO::` の関数 TryLoadJson(), TrySaveJson() — `Tsukino.Core/include/Tsukino/Core/IO/JsonFile.hpp`
