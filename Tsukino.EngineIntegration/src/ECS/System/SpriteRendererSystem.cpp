@@ -122,6 +122,59 @@ namespace Tsukino::BuiltIn::ECS {
         // まずエンティティ情報を一時バッファに収集（確保済み容量は維持して使い回す）
         m_entries.clear();
 
+        // アセットのハンドルから GPU のテクスチャを引く（引いた物は覚えておき、毎フレームのアセット検索を避ける）
+        auto textureOf = [&](Tsukino::Asset::AssetHandle handleId) -> Tsukino::Renderer::TextureHandle {
+            auto found = m_textureCache.find(handleId);
+            if(found != m_textureCache.end())
+                return found->second;
+            Tsukino::Renderer::TextureHandle  texture{};
+            Tsukino::Core::Ref<Tsukino::Asset::IAsset> asset = ctx->assetManager->Get(handleId);
+            if(asset && asset->GetType() == Tsukino::Asset::AssetType::Texture)
+                texture = ctx->renderer->GetResources().GetTexture(*std::static_pointer_cast<Tsukino::Asset::TextureAsset>(asset));
+            m_textureCache[handleId] = texture;
+            return texture;
+        };
+
+        //-------------------------------------------------------------
+        // 切り抜き（SpriteComponent::maskSource）の当て方を求める。
+        // 描く四角（単位の四角。中心が原点、+y が画面の下）を画面へ写す行列 drawMatrix と、
+        // マスクの四角を画面へ写す行列から、「描く四角の UV → マスクの UV」のアフィン変換を作る。
+        // 回転・拡大があっても当たる。マスクが潰れていて逆行列が無いときは false（描かない）
+        //-------------------------------------------------------------
+        struct MaskShape {
+            hlslpp::float4x4 matrix;     // マスクの四角を画面へ写す行列
+            bool             valid = false;
+        };
+        auto resolveMask = [&](const SpriteComponent& sprite, Tsukino::Renderer::TextureHandle& outTexture) -> MaskShape {
+            MaskShape shape;
+            const Tsukino::ECS::Entity mask = sprite.maskSource;
+            if(mask == entt::null || !registry.IsValid(mask) || !registry.HasComponent<TransformComponent>(mask) || !registry.HasComponent<SpriteComponent>(mask))
+                return shape;
+            const auto& maskSprite = registry.GetComponent<SpriteComponent>(mask);
+            auto        maskAsset  = std::static_pointer_cast<Tsukino::Asset::TextureAsset>(ctx->assetManager->Get(maskSprite.textureHandle));
+            if(!maskAsset)
+                return shape;
+            const UIRectUtility::LocalRect maskRect =
+                UIRectUtility::Resolve(registry, mask, hlslpp::float2(static_cast<float>(maskAsset->width), static_cast<float>(maskAsset->height)));
+            shape.matrix = UIRectUtility::ToMatrix(maskRect, registry.GetComponent<TransformComponent>(mask).worldMatrix);
+            outTexture   = textureOf(maskSprite.textureHandle);
+            shape.valid  = true;
+            return shape;
+        };
+        auto applyMask = [](const MaskShape& shape, const hlslpp::float4x4& drawMatrix, Tsukino::Renderer::CBufferMaterial& data) -> bool {
+            const float det = hlslpp::determinant(shape.matrix);
+            if(std::abs(det) < 1.0e-12f)
+                return false;
+            // 行ベクトルの規約なので、描く四角 → 画面 → マスクの四角 の順に掛ける
+            const hlslpp::float4x4 toMask = hlslpp::mul(drawMatrix, hlslpp::inverse(shape.matrix));
+            const hlslpp::float4   origin = hlslpp::mul(hlslpp::float4(-0.5f, -0.5f, 0.0f, 1.0f), toMask);
+            const hlslpp::float4   axisU  = toMask[0];
+            const hlslpp::float4   axisV  = toMask[1];
+            data.spriteMaskAxes           = hlslpp::float4(axisU.x, axisU.y, axisV.x, axisV.y);
+            data.spriteMaskOrigin         = hlslpp::float4(float(origin.x) + 0.5f, float(origin.y) + 0.5f, 1.0f, 0.0f);
+            return true;
+        };
+
         // TransformComponent と SpriteComponent の両方を持つエンティティを取得
         auto view = registry.View<TransformComponent, SpriteComponent>();
 
@@ -234,18 +287,16 @@ namespace Tsukino::BuiltIn::ECS {
             material.SetSampler(Tsukino::GraphicsCommon::SamplerType::LinearClamp);
 
             // テクスチャ設定
-            Tsukino::Asset::AssetHandle handleId = sprite.textureHandle;
+            material.SetTexture(textureOf(sprite.textureHandle));
 
-            if(m_textureCache.find(handleId) == m_textureCache.end()) {
-                Tsukino::Core::Ref<Tsukino::Asset::IAsset> asset = ctx->assetManager->Get(sprite.textureHandle);
-                if(asset && asset->GetType() == Tsukino::Asset::AssetType::Texture) {
-                    Tsukino::Core::Ref<Tsukino::Asset::TextureAsset> texAsset = std::static_pointer_cast<Tsukino::Asset::TextureAsset>(asset);
-                    m_textureCache[handleId]                                  = ctx->renderer->GetResources().GetTexture(*texAsset);
-                } else {
-                    m_textureCache[handleId] = {};
-                }
+            // 切り抜きの形（画面空間だけ）。マスクの画像は、スプライトが使わない AO の枠で渡す（Sprite.ps.sc の s_aoMap）
+            MaskShape maskShape;
+            if(sprite.space == Tsukino::BuiltIn::ECS::SpriteSpace::Screen) {
+                Tsukino::Renderer::TextureHandle maskTexture{};
+                maskShape = resolveMask(sprite, maskTexture);
+                if(maskShape.valid)
+                    material.SetTexture(Tsukino::Renderer::MaterialTextureSlot::AO, maskTexture);
             }
-            material.SetTexture(m_textureCache[handleId]);
 
             // パイプライン設定（座標空間×合成方法の組み合わせで4通りから選ぶ）
             bool isWorld    = sprite.space == Tsukino::BuiltIn::ECS::SpriteSpace::World;
@@ -301,6 +352,8 @@ namespace Tsukino::BuiltIn::ECS {
             const bool hasSlice = !isWorld && !isFill
                                   && (sprite.sliceBorder.x > 0.0f || sprite.sliceBorder.y > 0.0f || sprite.sliceBorder.z > 0.0f || sprite.sliceBorder.w > 0.0f);
             if(!hasSlice) {
+                if(maskShape.valid && !applyMask(maskShape, cmd.transform, materialData))
+                    return;    // マスクが潰れていて形が無い
                 m_entries.push_back({sprite.sortOrder, cmd});
                 return;
             }
@@ -356,6 +409,8 @@ namespace Tsukino::BuiltIn::ECS {
                     Tsukino::Renderer::DrawCommand piece = cmd;
                     piece.transform                      = hlslpp::mul(pieceMatrix, cmd.transform);
                     piece.materialData                   = &pieceData;
+                    if(maskShape.valid && !applyMask(maskShape, piece.transform, pieceData))
+                        continue;    // マスクが潰れていて形が無い
                     m_entries.push_back({sprite.sortOrder, piece});
                 }
             }

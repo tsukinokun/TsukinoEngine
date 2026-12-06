@@ -122,6 +122,10 @@ namespace Tsukino::Renderer {
             0.0f,
             0.0f,
             0.0f);    //!< スプライト専用。Transparentパスでの霧の掛け方。x: 0=霧の色へ寄せる（半透明）, 1=光を弱める（加算。霧の色を足すと白く浮くため）, yzw: 予約
+        hlslpp::float4 spriteMaskAxes = hlslpp::float4(
+            1.0f, 0.0f, 0.0f, 1.0f);    //!< スプライト専用の切り抜き。描く四角の UV が1進むとマスクの UV がどれだけ進むか。xy: u の向き, zw: v の向き
+        hlslpp::float4 spriteMaskOrigin = hlslpp::float4(
+            0.0f, 0.0f, 0.0f, 0.0f);    //!< スプライト専用の切り抜き。xy: 描く四角の UV (0,0) に当たるマスクの UV, z: 1=切り抜く（マスクは AO の枠のテクスチャのアルファ）, w: 予約
     };
 
     // u_material のレイアウトはMaterial.sh側と手で合わせるしかないので、機械的に見張る。
@@ -131,7 +135,9 @@ namespace Tsukino::Renderer {
     //
     // ただし守れるのはこちら側だけ。Material.sh の番号を書き違えても
     // 以下のアサートは全て通り、描画結果が静かに壊れる。片方を触ったら必ず両方見る
-    static_assert(sizeof(CBufferMaterial) == 160, "CBufferMaterial must stay 160 bytes to match Material.sh (u_material).");
+    static_assert(sizeof(CBufferMaterial) == 192, "CBufferMaterial must stay 192 bytes to match Material.sh (u_material).");
+    static_assert(offsetof(CBufferMaterial, spriteMaskAxes) == 160, "spriteMaskAxes must start on the 16-byte boundary at 160.");
+    static_assert(offsetof(CBufferMaterial, spriteMaskOrigin) == 176, "spriteMaskOrigin must start on the 16-byte boundary at 176.");
     static_assert(offsetof(CBufferMaterial, spriteUv) == 128, "spriteUv must start on the 16-byte boundary at 128.");
     static_assert(offsetof(CBufferMaterial, spriteFog) == 144, "spriteFog must start on the 16-byte boundary at 144.");
     static_assert(offsetof(CBufferMaterial, metallic) == 32, "metallic must sit at byte 32 (u_material[2].x in Material.sh).");

@@ -165,6 +165,10 @@ Entity CreateUIText(Scene&, const std::string& text, const float2& topLeft, cons
 - `clicked` is true only in the frame the button went down. Destroying and re-creating UI in response is fine (destroy is deferred).
 - Other UI parts (code only, not in Prefab JSON): `UITweenComponent` `UIButtonFeedbackComponent` `UIToggleComponent` `UISliderComponent`
   `ScrollViewComponent` `UIClipComponent` `UICanvasGroupComponent` (alpha of a subtree) — see their headers via `Docs/api-index.md`.
+- `UIClipComponent` clips to the **rectangle** only, so a glow sweeping over a button also lights the transparent margins of
+  its image. To draw only inside the image's shape, set `SpriteComponent::maskSource = button` on the glow sprite (screen
+  space only; the mask's whole image is used, its 9-slice / fill / uvRect are ignored). It also hides everything outside the
+  button, so no `UIClipComponent` is needed.
 
 ## Custom shader
 
