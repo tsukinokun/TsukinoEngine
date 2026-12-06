@@ -7,7 +7,7 @@
 #ifndef TSUKINO_MATERIAL_SH
 #define TSUKINO_MATERIAL_SH
 
-#define TSUKINO_MATERIAL_VEC4_COUNT 10    // sizeof(CBufferMaterial) / 16
+#define TSUKINO_MATERIAL_VEC4_COUNT 12    // sizeof(CBufferMaterial) / 16
 
 uniform vec4 u_material[TSUKINO_MATERIAL_VEC4_COUNT];
 
@@ -24,6 +24,8 @@ uniform vec4 u_material[TSUKINO_MATERIAL_VEC4_COUNT];
 #define toonShadeColor u_material[7]
 #define spriteUv       u_material[8]
 #define spriteFog      u_material[9]
+#define spriteMaskAxes   u_material[10]
+#define spriteMaskOrigin u_material[11]
 
 //--------------------------------------------------------------
 //! @brief  ふち（リム）の発光を求める

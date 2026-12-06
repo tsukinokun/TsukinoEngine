@@ -9,8 +9,24 @@ $input v_texcoord0, v_worldPos
 #include "Scene.sh"
 #include "Material.sh"
 #include "Fog.sh"
+#include "TextureStages.sh"
 
-SAMPLER2D(s_albedo, 0);    // テクスチャ
+SAMPLER2D(s_albedo, STAGE_ALBEDO);    // テクスチャ
+SAMPLER2D(s_aoMap, STAGE_AO_MAP);     // 切り抜きの形（SpriteComponent::maskSource の画像。スプライトは AO を使わないのでこの枠を借りる。未設定は白）
+
+//--------------------------------------------------------------
+//! @brief  切り抜き（SpriteComponent::maskSource）で、このピクセルを残す割合を求める
+//! @param  uv [in] 描く四角の UV（画面上で x が右、y が下）
+//! @return 0〜1。切り抜きなしのときは常に 1。マスクの画像の外は 0
+//--------------------------------------------------------------
+float MaskCoverage(vec2 uv)
+{
+    if(spriteMaskOrigin.z < 0.5)
+        return 1.0;
+    vec2 maskUv = spriteMaskOrigin.xy + uv.x * spriteMaskAxes.xy + uv.y * spriteMaskAxes.zw;
+    vec2 inside = step(vec2_splat(0.0), maskUv) * step(maskUv, vec2_splat(1.0));
+    return texture2D(s_aoMap, maskUv).a * inside.x * inside.y;
+}
 
 //--------------------------------------------------------------
 //! @brief  左右・上下の塗りで、このピクセルを塗る割合を求める
@@ -57,6 +73,7 @@ void main()
     vec2 textureUv = spriteUv.xy + v_texcoord0 * spriteUv.zw;
     vec4 color     = texture2D(s_albedo, textureUv) * baseColor;
     color.a *= FillCoverage(v_texcoord0);
+    color.a *= MaskCoverage(v_texcoord0);
 
     //----------------------------------------------------------
     // 霧。ワールド空間のスプライトは半透明のパス（フォグの後）で描かれ、その描画にだけ

@@ -4,8 +4,10 @@
 //! @author 山﨑愛
 //-------------------------------------------------------------
 #pragma once
+#include <Tsukino/Core/ECS/Entity/Entity.hpp>
 #include <Tsukino/Engine/Asset/AssetRef.hpp>
 
+#include <entt/entt.hpp>
 #include <hlsl++.h>
 // 名前空間 : Tsukino::BuiltIn::ECS
 namespace Tsukino::BuiltIn::ECS {
@@ -111,6 +113,16 @@ namespace Tsukino::BuiltIn::ECS {
         // マウスの当たりを受けるか。false にすると InteractionSystem はこのスプライトを無いものとして扱い、
         // 奥のスプライトに当たりを通す（ボタンの上に重ねたアイコンなど、飾りの画像に使う）
         bool raycastTarget = true;
+
+        //-------------------------------------------------------------
+        // 切り抜きの形。有効なエンティティ（TransformComponent と SpriteComponent を持つ）を入れると、
+        // このスプライトはそのスプライトの不透明度で切り抜かれ、形の外と透明な所には描かれない
+        // （ボタンの上を流れる光の帯を、ボタンの絵の中だけに出すなど）。
+        // UIClipComponent は四角の枠でしか切らないので、画像の透明な余白まで切りたいときはこちらを使う。
+        // 画面空間のスプライトだけで効く。相手の画像は全体として当て、9 スライス・塗り・uvRect は見ない。
+        // 既定（null）は切り抜かない
+        //-------------------------------------------------------------
+        Tsukino::ECS::Entity maskSource = entt::null;
     };
 
 }    // namespace Tsukino::BuiltIn::ECS

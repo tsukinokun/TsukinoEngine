@@ -9,6 +9,12 @@ carve-out for `Tsukino.Renderer` described under **API stability** in the README
 
 ### Added
 
+- **Sprites cut out by another sprite's shape.** `SpriteComponent::maskSource` names an entity whose sprite alpha masks this
+  sprite (screen space; rotation and scale are followed, 9-slice pieces too). `UIClipComponent` only clips to a rectangle, so
+  a light sweeping over a button used to light the transparent margins of its image. The mask is read from the AO texture slot
+  in `Sprite.ps.sc`, and `CBufferMaterial` grows from 160 to 192 bytes (`spriteMaskAxes`, `spriteMaskOrigin`; `Material.sh`
+  now has 12 vec4s). Custom shaders that declare `u_material` themselves instead of including `Material.sh` must follow.
+
 - **A warning when the shadow range does not fit the scene.** `ShadowSettings::distance` defaults to 150 (1 unit = 1 m), so
   in a larger world most casters fall outside every cascade and the scene silently loses its shadows. `ShadowPass` now logs
   `ShadowPass: N of M shadow casters are outside every cascade (shadow distance D) ...` once when more than half of the
