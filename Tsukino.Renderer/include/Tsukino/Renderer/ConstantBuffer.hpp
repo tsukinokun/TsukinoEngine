@@ -263,6 +263,17 @@ namespace Tsukino::Renderer {
         GPULight     lights[MAX_LIGHTS]{};
     };
 
+    //! 表面の色を元へ戻す球の数の上限です（SurfaceGrade.sh と揃えること）。
+    static constexpr unsigned int MAX_SURFACE_GRADE_VOLUMES = 32;
+
+    //! u_surfaceGrade 用：表面の色（アルベド）の補正です（SurfaceGrade.sh と1バイト単位で一致させること）。
+    struct CBufferSurfaceGrade {
+        hlslpp::float4 grade  = hlslpp::float4(1.0f, 1.0f, 1.0f, 1.0f);    //!< xyz: 掛ける色, w: 彩度
+        hlslpp::float4 params = hlslpp::float4(0.0f, 0.0f, 0.0f, 0.0f);    //!< x: 有効（0/1）, y: 球の数
+        hlslpp::float4 spheres[MAX_SURFACE_GRADE_VOLUMES]{};               //!< xyz: 中心, w: 半径
+        hlslpp::float4 sphereParams[MAX_SURFACE_GRADE_VOLUMES]{};          //!< x: ぼかし幅, y: 戻す割合
+    };
+
     //--------------------------------------------------------------
     //! @struct CBufferFog
     //! @brief  u_fog 用：フォグパラメータ

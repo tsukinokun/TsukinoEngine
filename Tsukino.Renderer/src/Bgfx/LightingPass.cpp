@@ -74,6 +74,10 @@ namespace Tsukino::Renderer {
             Tsukino::Core::Log::Error("LightingPass: Failed to create the lights uniform.");
             return false;
         }
+        if(!m_gpu->surfaceGrade.Create("u_surfaceGrade")) {
+            Tsukino::Core::Log::Error("LightingPass: Failed to create the surface grade uniform.");
+            return false;
+        }
 
         constexpr const char* kSamplerNames[GraphicsContext::kGBufferCount] = {
             "s_gbufferAlbedo",
@@ -143,6 +147,7 @@ namespace Tsukino::Renderer {
 
         m_frameConstants->GetGpu().Apply();
         m_gpu->lights.Set(m_lightsData);
+        m_gpu->surfaceGrade.Set(m_surfaceGrade);
         m_iblBaker->GetGpu().Bind();
         m_shadowPass->BindForSampling();
 

@@ -22,6 +22,8 @@ namespace Tsukino::Renderer {
         bgfx::ProgramHandle         program = BGFX_INVALID_HANDLE;    // フルスクリーン三角形 ＋ Lighting.ps
         UniformBlock<CBufferLights> lights;                           // 点光源・スポットライト（u_lights）
 
+        UniformBlock<CBufferSurfaceGrade> surfaceGrade;    // 表面の色の補正（u_surfaceGrade）
+
         //! G-Buffer と深度のサンプラー（s_gbufferAlbedo・Normal・Material・Emissive・Depth・WorldPos の順）
         std::array<bgfx::UniformHandle, GraphicsContext::kGBufferCount> gbufferSamplers{};
 

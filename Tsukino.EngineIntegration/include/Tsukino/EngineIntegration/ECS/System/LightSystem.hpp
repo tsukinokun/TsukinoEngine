@@ -21,6 +21,9 @@ namespace Tsukino::BuiltIn::ECS {
         //! @param deltaTime [in] 前フレームからの経過時間
         //--------------------------------------------------------------
         void Update(Tsukino::ECS::Registry& registry, float deltaTime) override;
+
+    private:
+        bool m_surfaceGradeOverflowWarned = false;    // 球の数が上限を超えた警告を出したか
     };
 
     //--------------------------------------------------------------

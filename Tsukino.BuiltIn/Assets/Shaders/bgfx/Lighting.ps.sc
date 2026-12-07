@@ -11,6 +11,7 @@ $input v_texcoord0
 #include "Lighting.sh"
 #include "IBL.sh"
 #include "Toon.sh"
+#include "SurfaceGrade.sh"
 
 void main()
 {
@@ -42,6 +43,8 @@ void main()
     }
 
     bool  isToon         = (shadingModel == SHADING_MODEL_TOON);
+    if(!isToon)
+        albedo = ApplySurfaceGrade(albedo, worldPos);
     float toonThreshold  = materialSample.r;
     float toonSmoothness = materialSample.g;
     float toonSpecular   = materialSample.b;

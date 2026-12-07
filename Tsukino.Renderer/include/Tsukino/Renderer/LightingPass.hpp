@@ -88,6 +88,10 @@ namespace Tsukino::Renderer {
         //! @param  [in] count  配列の要素数（MAX_LIGHTS を超える分は切り捨てられる）
         void SetLights(const GPULight* lights, u32 count);
 
+        //! 表面の色の補正を設定します。
+        //! @param  [in] grade 補正（既定値なら何も変わらない）
+        void SetSurfaceGrade(const CBufferSurfaceGrade& grade) noexcept { m_surfaceGrade = grade; }
+
         //! ライティングを実行して HDR バッファへ加算します。
         //! @note   深度0（スカイパスが描いた背景）は PS 側で discard して保護する
         void Execute();
@@ -101,6 +105,7 @@ namespace Tsukino::Renderer {
         IBLBaker*             m_iblBaker        = nullptr;    // スカイ由来の環境光（借りている）
 
         std::unique_ptr<Gpu> m_gpu;                            // 描画 API の資源（中身は Renderer の内部で定義）
+        CBufferSurfaceGrade  m_surfaceGrade{};                 // 表面の色の補正
         CBufferLights        m_lightsData{};                   // CPU側のライト配列（毎フレームGPUへ転送）
         bool                 m_lightOverflowWarned = false;    // MAX_LIGHTS 超過の警告を1回だけ出すためのフラグ
     };
