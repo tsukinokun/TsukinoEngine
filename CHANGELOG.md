@@ -9,6 +9,11 @@ carve-out for `Tsukino.Renderer` described under **API stability** in the README
 
 ### Added
 
+- **Closing the window from the game.** `Window::RequestClose()` makes the next `ProcessMessages` return false (a "Quit" button).
+- **`PlayAudio` takes a bus**, so its sounds follow `AudioManager::SetBusVolume`.
+
+- **Weighted choice.** `Random::NextWeighted(weights)` picks an index in proportion to its weight (drop tables, random events).
+
 - **Faded worlds that regain their colour.** `SurfaceGradeComponent` (scene-wide saturation and tint) and
   `SurfaceGradeVolumeComponent` (up to 32 spheres that bring the original colour back). Unlike `SphereColorGradeComponent`, it
   changes the albedo before lighting, so light colours and emission stay; only PBR materials are affected.

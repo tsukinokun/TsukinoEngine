@@ -75,6 +75,28 @@ namespace Tsukino::Core::Math {
         //! @return 乱数
         float NextFloat() noexcept { return static_cast<float>(NextU32() >> 8u) * (1.0f / 16777216.0f); }
 
+        //! 重みに応じて1つ選びます（重み 2 は重み 1 の2倍選ばれやすい）。
+        //! @param  [in] weights 重みの並び（0 以下は選ばれない。合計は 32 ビットに収めること）
+        //! @return 選んだ番号（選べる物が無ければ 0）
+        template <class Container>
+        u32 NextWeighted(const Container& weights) noexcept {
+            u32 total = 0;
+            for(const auto& weight : weights) {
+                total += weight > 0 ? static_cast<u32>(weight) : 0u;
+            }
+            u32 rest  = NextIndex(total);
+            u32 index = 0;
+            for(const auto& weight : weights) {
+                const u32 size = weight > 0 ? static_cast<u32>(weight) : 0u;
+                if(rest < size) {
+                    return index;
+                }
+                rest -= size;
+                ++index;
+            }
+            return 0;
+        }
+
         //! 並びを混ぜます。
         //! @param  [in,out] items 添字で読み書きできる並び
         template <class Container>
