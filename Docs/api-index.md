@@ -72,6 +72,8 @@
 - `Tsukino::BuiltIn::ECS::SpringBoneComponent::ChainDef` — `Tsukino.BuiltIn/include/Tsukino/BuiltIn/ECS/Component/SpringBoneComponent.hpp`
 - `Tsukino::BuiltIn::ECS::SpringBoneComponent::ColliderDef` — `Tsukino.BuiltIn/include/Tsukino/BuiltIn/ECS/Component/SpringBoneComponent.hpp`
 - `Tsukino::BuiltIn::ECS::SpriteComponent` — `Tsukino.BuiltIn/include/Tsukino/BuiltIn/ECS/Component/SpriteComponent.hpp`
+- `Tsukino::BuiltIn::ECS::SurfaceGradeComponent` — `Tsukino.BuiltIn/include/Tsukino/BuiltIn/ECS/Component/SurfaceGradeComponent.hpp`
+- `Tsukino::BuiltIn::ECS::SurfaceGradeVolumeComponent` — `Tsukino.BuiltIn/include/Tsukino/BuiltIn/ECS/Component/SurfaceGradeComponent.hpp`
 - `Tsukino::BuiltIn::ECS::TerrainGenerationRequestComponent` — `Tsukino.BuiltIn/include/Tsukino/BuiltIn/ECS/Component/TerrainGenerationRequestComponent.hpp`
 - `Tsukino::BuiltIn::ECS::TransformComponent` — `Tsukino.BuiltIn/include/Tsukino/BuiltIn/ECS/Component/TransformComponent.hpp`
 - `Tsukino::BuiltIn::ECS::UIButtonFeedbackComponent` — `Tsukino.BuiltIn/include/Tsukino/BuiltIn/ECS/Component/UIButtonFeedbackComponent.hpp`
@@ -336,7 +338,7 @@
 - `Tsukino::EngineIntegration::PrimitiveShape`（列挙型）— `Tsukino.EngineIntegration/include/Tsukino/EngineIntegration/Scene/SceneHelpers.hpp`
 - `Tsukino::BuiltIn::ECS::DirectionalLightSystem`（型の別名）— `Tsukino.EngineIntegration/include/Tsukino/EngineIntegration/ECS/System/LightSystem.hpp`
 - `Tsukino::BuiltIn::ECS::` の関数 ResolveBoneNodeIndex() — `Tsukino.EngineIntegration/include/Tsukino/EngineIntegration/ECS/BoneLookup.hpp`
-- `Tsukino::EngineIntegration::` の関数 AddCamera(), AddDefaultSystems(), AddDefaultUISystems(), AddDirectionalLight(), AddUICamera(), AttachPrimitive(), CreatePrimitive(), CreateUIPanel(), CreateUIText(), GetEngineContext(), LoadAsset(), PlayAudio() — `Tsukino.EngineIntegration/include/Tsukino/EngineIntegration/Scene/SceneHelpers.hpp`
+- `Tsukino::EngineIntegration::` の関数 AddCamera(), AddDefaultSystems(), AddDefaultUISystems(), AddDirectionalLight(), AddUICamera(), AttachPrimitive(), CreateModel(), CreateModelAsset(), CreatePrimitive(), CreateUIPanel(), CreateUIText(), GetEngineContext(), LoadAsset(), PlayAudio() — `Tsukino.EngineIntegration/include/Tsukino/EngineIntegration/Scene/SceneHelpers.hpp`
 
 ## Tsukino.GraphicsCommon — [`api/Tsukino.GraphicsCommon.md`](api/Tsukino.GraphicsCommon.md)
 
@@ -350,6 +352,7 @@
 - `Tsukino::GraphicsCommon::Float3` — `Tsukino.GraphicsCommon/include/Tsukino/GraphicsCommon/Vertex/PackedFloat.hpp`
 - `Tsukino::GraphicsCommon::Float4` — `Tsukino.GraphicsCommon/include/Tsukino/GraphicsCommon/Vertex/PackedFloat.hpp`
 - `Tsukino::GraphicsCommon::MaterialData` — `Tsukino.GraphicsCommon/include/Tsukino/GraphicsCommon/Material/MaterialData.hpp`
+- `Tsukino::GraphicsCommon::MeshBuilder` — `Tsukino.GraphicsCommon/include/Tsukino/GraphicsCommon/Mesh/MeshBuilder.hpp`
 - `Tsukino::GraphicsCommon::MeshData` — `Tsukino.GraphicsCommon/include/Tsukino/GraphicsCommon/Mesh/MeshData.hpp`
 - `Tsukino::GraphicsCommon::ModelData` — `Tsukino.GraphicsCommon/include/Tsukino/GraphicsCommon/Model/ModelData.hpp`
 - `Tsukino::GraphicsCommon::NodeData` — `Tsukino.GraphicsCommon/include/Tsukino/GraphicsCommon/Node/NodeData.hpp`
@@ -421,6 +424,7 @@
 - `Tsukino::Renderer::CBufferSkinningPrev` — `Tsukino.Renderer/include/Tsukino/Renderer/ConstantBuffer.hpp`
 - `Tsukino::Renderer::CBufferSky` — `Tsukino.Renderer/include/Tsukino/Renderer/ConstantBuffer.hpp`
 - `Tsukino::Renderer::CBufferSphereColorGrade` — `Tsukino.Renderer/include/Tsukino/Renderer/ConstantBuffer.hpp`
+- `Tsukino::Renderer::CBufferSurfaceGrade` — `Tsukino.Renderer/include/Tsukino/Renderer/ConstantBuffer.hpp`
 - `Tsukino::Renderer::CBufferTransform` — `Tsukino.Renderer/include/Tsukino/Renderer/ConstantBuffer.hpp`
 - `Tsukino::Renderer::ClipRect` — `Tsukino.Renderer/include/Tsukino/Renderer/DrawCommand.hpp`
 - `Tsukino::Renderer::DebugDraw` — `Tsukino.Renderer/include/Tsukino/Renderer/DebugDraw.hpp`
@@ -510,5 +514,5 @@
 - `Tsukino::Renderer::TextureHandle`（型の別名）— `Tsukino.Renderer/include/Tsukino/Renderer/GpuHandles.hpp`
 - `Tsukino::Renderer::` の関数 GetGpuPassName() — `Tsukino.Renderer/include/Tsukino/Renderer/GpuTiming.hpp`
 - `Tsukino::Renderer::` の関数 GetRenderQualityName(), GetRenderQualityPreset(), RecommendRenderQuality() — `Tsukino.Renderer/include/Tsukino/Renderer/RenderQuality.hpp`
-- `Tsukino::Renderer::` の定数 MAX_LIGHTS, kMaxAmbientParticles, kMotionBlurMaxSamples, kShadowCascadeCount — `Tsukino.Renderer/include/Tsukino/Renderer/ConstantBuffer.hpp`
+- `Tsukino::Renderer::` の定数 MAX_LIGHTS, MAX_SURFACE_GRADE_VOLUMES, kMaxAmbientParticles, kMotionBlurMaxSamples, kShadowCascadeCount — `Tsukino.Renderer/include/Tsukino/Renderer/ConstantBuffer.hpp`
 - `Tsukino::Renderer::` の定数 kGpuPassCount — `Tsukino.Renderer/include/Tsukino/Renderer/GpuTiming.hpp`

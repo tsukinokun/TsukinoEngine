@@ -72,6 +72,7 @@ void MyScene::OnInitialize(Tsukino::EngineIntegration::EngineAPI&) {
 ## Functions (`Tsukino/EngineIntegration/Scene/SceneHelpers.hpp`, namespace `Tsukino::EngineIntegration`)
 
 Namespaces: `Scene` `Entity` `Registry` `EntityRef` are `Tsukino::ECS`; `AssetHandle` `AssetRef` are `Tsukino::Asset`; `float3` `float4` `quaternion` are `hlslpp`.
+`MeshBuilder` `MeshData` `MaterialData` are `Tsukino::GraphicsCommon` (`Tsukino/GraphicsCommon/Mesh/MeshBuilder.hpp`: `AddBox` `AddLathe` `AddRibbon` `AddGrid`, then `Build()`).
 Read hlslpp components with `float(v.x)`; build values with `hlslpp::float4(r, g, b, a)` (no `hlslpp::store` needed).
 
 ```cpp
@@ -81,6 +82,8 @@ Entity         AddDirectionalLight(Scene&, const float3& direction = {0.4,-1,0.6
 Entity         CreatePrimitive(Scene&, PrimitiveShape /*Cube|Plane|Sphere*/, const float3& position, const float3& scale = {1,1,1},
                                PhysicsBody = PhysicsBody::None /*None|Static|Dynamic|Kinematic*/);   // model + collider sized to scale + rigidbody
 void           AttachPrimitive(Scene&, Entity, PrimitiveShape, PhysicsBody = None);   // for existing entities (e.g. from a Prefab); uses Transform scale
+AssetHandle    CreateModelAsset(Scene&, const std::string& name /*unique*/, const MeshData&, const MaterialData&);   // mesh made in code (MeshBuilder)
+Entity         CreateModel(Scene&, AssetHandle model, const float3& position, const float3& scale = {1,1,1});
 EngineContext& GetEngineContext(Scene&);   // assetManager audioManager renderer inputSystem prefabFactory builtinAssets (in lambdas: ctx.engine)
 AssetHandle    LoadAsset(Scene&, const std::string& path);   // "Assets/…"; on failure handle.IsValid() is false and the log says why
 bool           PlayAudio(Scene&, AssetHandle sound, float volume = 1, bool loop = false);   // true if played
@@ -104,6 +107,8 @@ background `GetEngineContext(scene).renderer->SetClearColor(r, g, b, 1)` / log `
 | `LifetimeComponent` | `float remaining` (seconds; destroyed at 0) |
 | `CustomShaderComponent` | `AssetRef pixelShader` `AssetRef vertexShader` `std::array<float4, 4> params` (assign `LoadAsset` results to `AssetRef`) |
 | `MaterialPropertyBlockComponent` | `std::optional<float4> baseColor` `std::optional<float3> emissive` `metallic` `roughness` (just a colour change: no shader needed) |
+| `SurfaceGradeComponent` | `float saturation` `float3 tint` (fades every PBR surface in the scene; one per scene; Unlit and Toon materials keep their colour) |
+| `SurfaceGradeVolumeComponent` | `radius` `softness` `strength` (sphere at the Transform position that undoes the fade; up to 32) |
 
 ## Behaviour you cannot guess
 

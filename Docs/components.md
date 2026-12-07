@@ -4,7 +4,7 @@
 
 再生成: `vendor\premake5.exe gen-manifest`（または `generate-docs.bat`）
 
-コンポーネント 56 個（Prefab 登録済み 36 個 / シリアライズ定義あり 23 個）
+コンポーネント 57 個（Prefab 登録済み 36 個 / シリアライズ定義あり 23 個）
 
 ## 読み方
 
@@ -445,6 +445,7 @@
 | `ScrollViewComponent` | `ScrollViewComponent` | — | `Tsukino.BuiltIn/include/Tsukino/BuiltIn/ECS/Component/ScrollViewComponent.hpp` |
 | `SkeletonOutputComponent` | — | — | `Tsukino.BuiltIn/include/Tsukino/BuiltIn/ECS/Component/SkeletonOutputComponent.hpp` |
 | `SpringBoneComponent` | — | — | `Tsukino.BuiltIn/include/Tsukino/BuiltIn/ECS/Component/SpringBoneComponent.hpp` |
+| `SurfaceGradeComponent` | — | — | `Tsukino.BuiltIn/include/Tsukino/BuiltIn/ECS/Component/SurfaceGradeComponent.hpp` |
 | `UIButtonFeedbackComponent` | `UIButtonFeedbackComponent` | — | `Tsukino.BuiltIn/include/Tsukino/BuiltIn/ECS/Component/UIButtonFeedbackComponent.hpp` |
 | `UICanvasGroupComponent` | `UICanvasGroupComponent` | — | `Tsukino.BuiltIn/include/Tsukino/BuiltIn/ECS/Component/UICanvasGroupComponent.hpp` |
 | `UIClipComponent` | `UIClipComponent` | — | `Tsukino.BuiltIn/include/Tsukino/BuiltIn/ECS/Component/UIClipComponent.hpp` |

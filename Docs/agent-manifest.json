@@ -10,7 +10,7 @@
         "pathBase": "working directory (Debug: repository root / Release: next to the exe)"
     },
     "stats": {
-        "components": 56,
+        "components": 57,
         "registered": 36,
         "serializable": 23
     },
@@ -1528,6 +1528,17 @@
                     "default": "true"
                 }
             ]
+        },
+        {
+            "name": "SurfaceGradeComponent",
+            "typeName": "Tsukino::BuiltIn::ECS::SurfaceGradeComponent",
+            "registered": false,
+            "registeredName": null,
+            "serializable": false,
+            "header": "Tsukino.BuiltIn/include/Tsukino/BuiltIn/ECS/Component/SurfaceGradeComponent.hpp",
+            "serializationHeader": null,
+            "registrationSite": null,
+            "fields": []
         },
         {
             "name": "TerrainGenerationRequestComponent",

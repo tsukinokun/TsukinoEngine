@@ -28,6 +28,8 @@
   - x, y, z, w
 - **Tsukino::GraphicsCommon::MaterialData** — `Tsukino.GraphicsCommon/include/Tsukino/GraphicsCommon/Material/MaterialData.hpp`
   - name, shadingModel, baseColor, emissive, metallic, roughness, specular, alphaCutoff, toonThreshold, toonSmoothness, toonShadeColor, toonSpecularSize, albedoMap, normalMap, metallicRoughnessMap, emissiveMap, aoMap, serialize()
+- **Tsukino::GraphicsCommon::MeshBuilder** — `Tsukino.GraphicsCommon/include/Tsukino/GraphicsCommon/Mesh/MeshBuilder.hpp`
+  - AddVertex(), AddTriangle(), AddQuad(), AddBox(), AddLathe(), AddRibbon(), AddGrid(), Build()
 - **Tsukino::GraphicsCommon::MeshData** — `Tsukino.GraphicsCommon/include/Tsukino/GraphicsCommon/Mesh/MeshData.hpp`
   - vertexData, indices, boneWeights, vertexStride, vertexCount, indexCount, materialIndex, format, bounds, serialize()
 - **Tsukino::GraphicsCommon::ModelData** — `Tsukino.GraphicsCommon/include/Tsukino/GraphicsCommon/Model/ModelData.hpp`
