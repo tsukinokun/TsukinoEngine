@@ -269,10 +269,12 @@ namespace Tsukino::Renderer {
     //! u_surfaceGrade 用：表面の色（アルベド）の補正です（SurfaceGrade.sh と1バイト単位で一致させること）。
     struct CBufferSurfaceGrade {
         hlslpp::float4 grade  = hlslpp::float4(1.0f, 1.0f, 1.0f, 1.0f);    //!< xyz: 掛ける色, w: 彩度
-        hlslpp::float4 params = hlslpp::float4(0.0f, 0.0f, 0.0f, 0.0f);    //!< x: 有効（0/1）, y: 球の数
+        hlslpp::float4 params = hlslpp::float4(0.0f, 0.0f, 0.0f, 0.0f);    //!< x: 有効（0/1）, y: 球の数, z: 戻す割合の絵が有効（0/1。LightingPass が設定する）
         hlslpp::float4 spheres[MAX_SURFACE_GRADE_VOLUMES]{};               //!< xyz: 中心, w: 半径
         hlslpp::float4 sphereParams[MAX_SURFACE_GRADE_VOLUMES]{};          //!< x: ぼかし幅, y: 戻す割合
+        hlslpp::float4 maskRect = hlslpp::float4(0.0f, 0.0f, 0.0f, 0.0f);    //!< xy: 絵の左奥の XZ, zw: 1 / 大きさ
     };
+    static_assert(sizeof(CBufferSurfaceGrade) == 16 * 67, "CBufferSurfaceGrade must match SurfaceGrade.sh (u_surfaceGrade).");
 
     //--------------------------------------------------------------
     //! @struct CBufferFog

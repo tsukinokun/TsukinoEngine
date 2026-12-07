@@ -8,6 +8,7 @@
 #include <Tsukino/Renderer/Bgfx/GraphicsContext.hpp>
 #include <Tsukino/Renderer/Bgfx/IBLBakerGpu.hpp>
 #include <Tsukino/Renderer/Bgfx/LightingPassGpu.hpp>
+#include <Tsukino/Renderer/Bgfx/RenderResourcesGpu.hpp>
 #include <Tsukino/Renderer/Bgfx/TextureStages.hpp>
 #include <Tsukino/Renderer/Bgfx/Views.hpp>
 
@@ -30,6 +31,8 @@ namespace Tsukino::Renderer {
             return;
         if(bgfx::isValid(program))
             bgfx::destroy(program);
+        if(bgfx::isValid(surfaceGradeMask))
+            bgfx::destroy(surfaceGradeMask);
         for(bgfx::UniformHandle sampler : gbufferSamplers) {
             if(bgfx::isValid(sampler))
                 bgfx::destroy(sampler);
@@ -78,6 +81,8 @@ namespace Tsukino::Renderer {
             Tsukino::Core::Log::Error("LightingPass: Failed to create the surface grade uniform.");
             return false;
         }
+
+        m_gpu->surfaceGradeMask = bgfx::createUniform("s_surfaceGradeMask", bgfx::UniformType::Sampler);
 
         constexpr const char* kSamplerNames[GraphicsContext::kGBufferCount] = {
             "s_gbufferAlbedo",
@@ -147,7 +152,17 @@ namespace Tsukino::Renderer {
 
         m_frameConstants->GetGpu().Apply();
         m_gpu->lights.Set(m_lightsData);
+
+        // 絵が無くてもサンプラーは空けておけないので、代わりに白を渡して定数で切る
+        const RenderResources::Gpu&               resources = m_resources->GetGpu();
+        const RenderResources::Gpu::TextureEntry* mask      = resources.FindTexture(m_surfaceGradeMask);
+        m_surfaceGrade.params.z                             = mask ? 1.0f : 0.0f;
+        if(!mask)
+            mask = resources.FindTexture(m_resources->GetWhiteTexture());
+        if(mask)
+            bgfx::setTexture(BgfxStage::SurfaceGradeMask, m_gpu->surfaceGradeMask, mask->texture, BGFX_SAMPLER_U_CLAMP | BGFX_SAMPLER_V_CLAMP);
         m_gpu->surfaceGrade.Set(m_surfaceGrade);
+
         m_iblBaker->GetGpu().Bind();
         m_shadowPass->BindForSampling();
 

@@ -73,6 +73,7 @@
 - `Tsukino::BuiltIn::ECS::SpringBoneComponent::ColliderDef` — `Tsukino.BuiltIn/include/Tsukino/BuiltIn/ECS/Component/SpringBoneComponent.hpp`
 - `Tsukino::BuiltIn::ECS::SpriteComponent` — `Tsukino.BuiltIn/include/Tsukino/BuiltIn/ECS/Component/SpriteComponent.hpp`
 - `Tsukino::BuiltIn::ECS::SurfaceGradeComponent` — `Tsukino.BuiltIn/include/Tsukino/BuiltIn/ECS/Component/SurfaceGradeComponent.hpp`
+- `Tsukino::BuiltIn::ECS::SurfaceGradeMaskComponent` — `Tsukino.BuiltIn/include/Tsukino/BuiltIn/ECS/Component/SurfaceGradeComponent.hpp`
 - `Tsukino::BuiltIn::ECS::SurfaceGradeVolumeComponent` — `Tsukino.BuiltIn/include/Tsukino/BuiltIn/ECS/Component/SurfaceGradeComponent.hpp`
 - `Tsukino::BuiltIn::ECS::TerrainGenerationRequestComponent` — `Tsukino.BuiltIn/include/Tsukino/BuiltIn/ECS/Component/TerrainGenerationRequestComponent.hpp`
 - `Tsukino::BuiltIn::ECS::TransformComponent` — `Tsukino.BuiltIn/include/Tsukino/BuiltIn/ECS/Component/TransformComponent.hpp`

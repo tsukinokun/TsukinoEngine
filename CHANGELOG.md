@@ -22,6 +22,7 @@ carve-out for `Tsukino.Renderer` described under **API stability** in the README
 - **Faded worlds that regain their colour.** `SurfaceGradeComponent` (scene-wide saturation and tint) and
   `SurfaceGradeVolumeComponent` (up to 32 spheres that bring the original colour back). Unlike `SphereColorGradeComponent`, it
   changes the albedo before lighting, so light colours and emission stay; only PBR materials are affected.
+  `SurfaceGradeMaskComponent` does the same with a top-down image (no limit on the number of places).
 - **Meshes built in code.** `GraphicsCommon/Mesh/MeshBuilder.hpp` (box, lathe, ribbon, grid), and in `SceneHelpers.hpp`
   `CreateModelAsset` (register a mesh and a material as a model) and `CreateModel` (place a model).
 

@@ -109,6 +109,7 @@ background `GetEngineContext(scene).renderer->SetClearColor(r, g, b, 1)` / quit 
 | `MaterialPropertyBlockComponent` | `std::optional<float4> baseColor` `std::optional<float3> emissive` `metallic` `roughness` (just a colour change: no shader needed) |
 | `SurfaceGradeComponent` | `float saturation` `float3 tint` (fades every PBR surface in the scene; one per scene; Unlit and Toon materials keep their colour) |
 | `SurfaceGradeVolumeComponent` | `radius` `softness` `strength` (sphere at the Transform position that undoes the fade; up to 32) |
+| `SurfaceGradeMaskComponent` | `TextureHandle texture` `float2 origin` `float2 size` (top-down image over XZ that undoes the fade, for any number of places; make it with `RenderResources::CreateTexture`) |
 
 ## Behaviour you cannot guess
 

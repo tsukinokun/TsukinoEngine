@@ -110,6 +110,7 @@ namespace Tsukino::BuiltIn::ECS {
         // 表面の色の補正。付いていないシーンでも毎フレーム送り、前のシーンの設定を残さない
         //--------------------------------------------------------------
         Tsukino::Renderer::CBufferSurfaceGrade grade{};
+        Tsukino::Renderer::TextureHandle       mask{};
         registry.View<SurfaceGradeComponent>().each([&](entt::entity, const SurfaceGradeComponent& component) {
             if(!component.enabled || float(grade.params.x) > 0.5f)
                 return;
@@ -136,6 +137,12 @@ namespace Tsukino::BuiltIn::ECS {
             }
             grade.params.y = static_cast<float>(std::min(count, Tsukino::Renderer::MAX_SURFACE_GRADE_VOLUMES));
         }
-        ctx->renderer->GetLighting().SetSurfaceGrade(grade);
+        registry.View<SurfaceGradeMaskComponent>().each([&](entt::entity, const SurfaceGradeMaskComponent& component) {
+            if(mask.IsValid() || float(component.size.x) <= 0.0f || float(component.size.y) <= 0.0f)
+                return;
+            mask           = component.texture;
+            grade.maskRect = hlslpp::float4(component.origin, hlslpp::float2(1.0f, 1.0f) / component.size);
+        });
+        ctx->renderer->GetLighting().SetSurfaceGrade(grade, mask);
     }
 }    // namespace Tsukino::BuiltIn::ECS

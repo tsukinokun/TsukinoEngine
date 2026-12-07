@@ -9,6 +9,7 @@
 #include <Tsukino/Core/typedef.hpp>
 
 #include <Tsukino/Renderer/ConstantBuffer.hpp>
+#include <Tsukino/Renderer/GpuHandles.hpp>
 
 #include <hlsl++.h>
 
@@ -90,7 +91,11 @@ namespace Tsukino::Renderer {
 
         //! 表面の色の補正を設定します。
         //! @param  [in] grade 補正（既定値なら何も変わらない）
-        void SetSurfaceGrade(const CBufferSurfaceGrade& grade) noexcept { m_surfaceGrade = grade; }
+        //! @param  [in] mask  元の色へ戻す割合の絵（範囲は grade の maskRect）。無効なハンドルなら使わない
+        void SetSurfaceGrade(const CBufferSurfaceGrade& grade, TextureHandle mask = {}) noexcept {
+            m_surfaceGrade     = grade;
+            m_surfaceGradeMask = mask;
+        }
 
         //! ライティングを実行して HDR バッファへ加算します。
         //! @note   深度0（スカイパスが描いた背景）は PS 側で discard して保護する
@@ -106,6 +111,7 @@ namespace Tsukino::Renderer {
 
         std::unique_ptr<Gpu> m_gpu;                            // 描画 API の資源（中身は Renderer の内部で定義）
         CBufferSurfaceGrade  m_surfaceGrade{};                 // 表面の色の補正
+        TextureHandle        m_surfaceGradeMask{};             // 元の色へ戻す割合の絵
         CBufferLights        m_lightsData{};                   // CPU側のライト配列（毎フレームGPUへ転送）
         bool                 m_lightOverflowWarned = false;    // MAX_LIGHTS 超過の警告を1回だけ出すためのフラグ
     };

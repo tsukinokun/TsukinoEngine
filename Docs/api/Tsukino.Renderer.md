@@ -97,7 +97,7 @@
 - **Tsukino::Renderer::CBufferSphereColorGrade** — `Tsukino.Renderer/include/Tsukino/Renderer/ConstantBuffer.hpp`
   - sphere, tint, fogColor, edgeColor, edgeParams
 - **Tsukino::Renderer::CBufferSurfaceGrade** — `Tsukino.Renderer/include/Tsukino/Renderer/ConstantBuffer.hpp`
-  - grade, params, spheres, sphereParams
+  - grade, params, spheres, sphereParams, maskRect
 - **Tsukino::Renderer::CBufferTransform** — `Tsukino.Renderer/include/Tsukino/Renderer/ConstantBuffer.hpp`
   - world, prevWorld, motionFlags
 - **Tsukino::Renderer::ClipRect** — `Tsukino.Renderer/include/Tsukino/Renderer/DrawCommand.hpp`
@@ -179,7 +179,7 @@
 - **Tsukino::Renderer::LightingPass** — `Tsukino.Renderer/include/Tsukino/Renderer/LightingPass.hpp`
   - LightingPass(), ~LightingPass(), LightingPass(), operator=(), GetGpu(), GetGpu(), Initialize(), SetDirectionalLight(), SetLights(), SetSurfaceGrade(), Execute()
 - **Tsukino::Renderer::LightingPass::Gpu** — `Tsukino.Renderer/internal/Tsukino/Renderer/Bgfx/LightingPassGpu.hpp`
-  - program, lights, surfaceGrade, gbufferSamplers, Gpu(), Gpu(), operator=(), ~Gpu()
+  - program, lights, surfaceGrade, surfaceGradeMask, gbufferSamplers, Gpu(), Gpu(), operator=(), ~Gpu()
 - **Tsukino::Renderer::Material** — `Tsukino.Renderer/include/Tsukino/Renderer/Material.hpp`
   - TextureSlotCount, SetPipeline(), SetTexture(), SetTexture(), SetSampler(), GetPipeline(), GetTexture(), GetTextures(), GetSampler()
 - **Tsukino::Renderer::MeshBuffer** — `Tsukino.Renderer/include/Tsukino/Renderer/MeshBuffer.hpp`

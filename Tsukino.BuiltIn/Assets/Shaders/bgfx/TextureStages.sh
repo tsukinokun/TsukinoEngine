@@ -14,6 +14,9 @@
 #define STAGE_EMISSIVE_MAP       3
 #define STAGE_AO_MAP             4
 
+// ライティングパスだけで読む、色を戻す割合の絵（マテリアルを使わないパスなので番号を兼ねる）
+#define STAGE_SURFACE_GRADE_MASK 0
+
 // 影
 #define STAGE_SHADOW_MAP         5
 

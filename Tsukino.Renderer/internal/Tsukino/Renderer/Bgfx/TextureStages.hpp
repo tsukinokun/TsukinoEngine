@@ -19,6 +19,9 @@ namespace Tsukino::Renderer::BgfxStage {
     inline constexpr u8 EmissiveMap       = 3;
     inline constexpr u8 AOMap             = 4;
 
+    // ライティングパスだけで読む、色を戻す割合の絵（マテリアルを使わないパスなので番号を兼ねる）
+    inline constexpr u8 SurfaceGradeMask = 0;
+
     // 影
     inline constexpr u8 ShadowMap = 5;
 

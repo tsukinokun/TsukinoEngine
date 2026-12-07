@@ -23,6 +23,7 @@ namespace Tsukino::Renderer {
         UniformBlock<CBufferLights> lights;                           // 点光源・スポットライト（u_lights）
 
         UniformBlock<CBufferSurfaceGrade> surfaceGrade;    // 表面の色の補正（u_surfaceGrade）
+        bgfx::UniformHandle               surfaceGradeMask = BGFX_INVALID_HANDLE;    // 元の色へ戻す割合の絵のサンプラー
 
         //! G-Buffer と深度のサンプラー（s_gbufferAlbedo・Normal・Material・Emissive・Depth・WorldPos の順）
         std::array<bgfx::UniformHandle, GraphicsContext::kGBufferCount> gbufferSamplers{};
