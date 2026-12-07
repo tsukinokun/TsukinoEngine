@@ -9,6 +9,7 @@
 #include <Tsukino/BuiltIn/ECS/Component/DirectionalLightComponent.hpp>
 #include <Tsukino/BuiltIn/ECS/Component/PointLightComponent.hpp>
 #include <Tsukino/BuiltIn/ECS/Component/SpotLightComponent.hpp>
+#include <Tsukino/BuiltIn/ECS/Component/SurfaceGradeComponent.hpp>
 #include <Tsukino/BuiltIn/ECS/Component/TransformComponent.hpp>
 #include <Tsukino/Engine/Asset/AssetManager.hpp>
 #include <Tsukino/Engine/Asset/Shader/ShaderAsset.hpp>
@@ -21,7 +22,9 @@
 
 #include <entt/entt.hpp>
 
+#include <algorithm>
 #include <cmath>
+#include <string>
 #include <vector>
 
 // 名前空間 : Tsukino::BuiltIn::ECS
@@ -102,5 +105,37 @@ namespace Tsukino::BuiltIn::ECS {
         });
 
         ctx->renderer->GetLighting().SetLights(gpuLights.data(), static_cast<u32>(gpuLights.size()));
+
+        //--------------------------------------------------------------
+        // 表面の色の補正。付いていないシーンでも毎フレーム送り、前のシーンの設定を残さない
+        //--------------------------------------------------------------
+        Tsukino::Renderer::CBufferSurfaceGrade grade{};
+        registry.View<SurfaceGradeComponent>().each([&](entt::entity, const SurfaceGradeComponent& component) {
+            if(!component.enabled || float(grade.params.x) > 0.5f)
+                return;
+            grade.grade    = hlslpp::float4(component.tint, component.saturation);
+            grade.params.x = 1.0f;
+        });
+        if(float(grade.params.x) > 0.5f) {
+            u32 count = 0;
+            registry.View<TransformComponent, SurfaceGradeVolumeComponent>().each(
+                [&](entt::entity, const TransformComponent& transform, const SurfaceGradeVolumeComponent& volume) {
+                    if(volume.radius <= 0.0f || volume.strength <= 0.0f)
+                        return;
+                    if(count < Tsukino::Renderer::MAX_SURFACE_GRADE_VOLUMES) {
+                        const hlslpp::float3 center = transform.worldMatrix[3].xyz;
+                        grade.spheres[count]        = hlslpp::float4(center, volume.radius);
+                        grade.sphereParams[count]   = hlslpp::float4(volume.softness, volume.strength, 0.0f, 0.0f);
+                    }
+                    ++count;
+                });
+            if(count > Tsukino::Renderer::MAX_SURFACE_GRADE_VOLUMES && !m_surfaceGradeOverflowWarned) {
+                Tsukino::Core::Log::Warn("LightSystem: " + std::to_string(count) + " surface grade volumes exceed the limit ("
+                                         + std::to_string(Tsukino::Renderer::MAX_SURFACE_GRADE_VOLUMES) + "). Extra volumes are ignored.");
+                m_surfaceGradeOverflowWarned = true;
+            }
+            grade.params.y = static_cast<float>(std::min(count, Tsukino::Renderer::MAX_SURFACE_GRADE_VOLUMES));
+        }
+        ctx->renderer->GetLighting().SetSurfaceGrade(grade);
     }
 }    // namespace Tsukino::BuiltIn::ECS

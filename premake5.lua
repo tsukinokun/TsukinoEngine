@@ -684,6 +684,28 @@ project "Tsukino.Sandbox"
 end
 
 ----------------------------------------
+-- 単体テスト（単体ビルド時のみ）。bin/<構成>/Tsukino.Tests.exe を実行し、終了コード 0 なら全部成功
+----------------------------------------
+if ROOT_IS_SAME_AS_ROOT then
+project "Tsukino.Tests"
+    location ".build/Tsukino.Tests"
+    kind "ConsoleApp"
+    language "C++"
+    cppdialect "C++20"
+
+    filter "action:vs*"
+        buildoptions { "/permissive-" }
+    filter {}
+
+    targetdir ("bin/%{cfg.buildcfg}")
+    objdir ("bin-int/%{cfg.buildcfg}/Tsukino.Tests")
+
+    files { "Tsukino.Tests/src/**.cpp" }
+
+    tsukino_link()
+end
+
+----------------------------------------
 -- 公開ヘッダの自己完結チェック（単体ビルド時のみ）
 --
 -- エンジン本体は forceincludes "pch.h" でビルドしているため、公開ヘッダが

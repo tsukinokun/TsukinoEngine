@@ -116,6 +116,10 @@
   - attachNodeName, localOffset, radius
 - **Tsukino::BuiltIn::ECS::SpriteComponent** — `Tsukino.BuiltIn/include/Tsukino/BuiltIn/ECS/Component/SpriteComponent.hpp`
   - textureHandle, blendMode, space, tintColor, uvRect, sortOrder, fillMode, fillAmount, fillStartAngle, fillClockwise, fillReverse, sliceBorder, sliceScale, raycastTarget, maskSource
+- **Tsukino::BuiltIn::ECS::SurfaceGradeComponent** — `Tsukino.BuiltIn/include/Tsukino/BuiltIn/ECS/Component/SurfaceGradeComponent.hpp`
+  - enabled, saturation, tint
+- **Tsukino::BuiltIn::ECS::SurfaceGradeVolumeComponent** — `Tsukino.BuiltIn/include/Tsukino/BuiltIn/ECS/Component/SurfaceGradeComponent.hpp`
+  - radius, softness, strength
 - **Tsukino::BuiltIn::ECS::TerrainGenerationRequestComponent** — `Tsukino.BuiltIn/include/Tsukino/BuiltIn/ECS/Component/TerrainGenerationRequestComponent.hpp`
   - amplitude, noiseFrequency, seed, noiseType, collisionModelHandle
 - **Tsukino::BuiltIn::ECS::TransformComponent** — `Tsukino.BuiltIn/include/Tsukino/BuiltIn/ECS/Component/TransformComponent.hpp`

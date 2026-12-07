@@ -9,6 +9,25 @@ carve-out for `Tsukino.Renderer` described under **API stability** in the README
 
 ### Added
 
+- **Faded worlds that regain their colour.** `SurfaceGradeComponent` (scene-wide saturation and tint) and
+  `SurfaceGradeVolumeComponent` (up to 32 spheres that bring the original colour back). Unlike `SphereColorGradeComponent`, it
+  changes the albedo before lighting, so light colours and emission stay; only PBR materials are affected.
+- **Meshes built in code.** `GraphicsCommon/Mesh/MeshBuilder.hpp` (box, lathe, ribbon, grid), and in `SceneHelpers.hpp`
+  `CreateModelAsset` (register a mesh and a material as a model) and `CreateModel` (place a model).
+
+- **`capture-window.ps1` captures the whole window on scaled displays** (the right and bottom used to be cut off above 100%).
+
+- **Building blocks for game rules in `Tsukino.Core`.**
+  - `Math/Random.hpp`: PCG32. The same seed gives the same sequence on every OS and compiler (ranges do not go through the
+    `std::` distributions), and the state can be copied, compared and serialized.
+  - `Container/Graph.hpp`: nodes and edges that carry values, hop distances (`Distances`) and Dijkstra (`ShortestPath`).
+  - `State/StateMachine.hpp`: an enum-keyed state machine. Transitions are requested and applied after the current handler;
+    `Restore` sets the state without `onEnter`.
+  - `IO/DataTable.hpp`: a table of JSON rows looked up by id. Unlike `TryLoadJson`, a missing field, a wrong type or a
+    duplicate id fails and names the file and row.
+- **Unit tests.** `Testing/UnitTest.hpp` (`TEST`, `CHECK`, `RunAll`) and the `Tsukino.Tests` console project (premake,
+  standalone builds only): run `bin/<config>/Tsukino.Tests.exe`.
+
 - **Sprites cut out by another sprite's shape.** `SpriteComponent::maskSource` names an entity whose sprite alpha masks this
   sprite (screen space; rotation and scale are followed, 9-slice pieces too). `UIClipComponent` only clips to a rectangle, so
   a light sweeping over a button used to light the transparent margins of its image. The mask is read from the AO texture slot

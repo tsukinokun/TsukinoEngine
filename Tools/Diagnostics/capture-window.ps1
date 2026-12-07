@@ -33,11 +33,14 @@ try {
 using System; using System.Runtime.InteropServices;
 public class TsukinoWindowCapture {
   [StructLayout(LayoutKind.Sequential)] public struct RECT { public int L, T, R, B; }
+  [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
   [DllImport("user32.dll")] public static extern bool GetClientRect(IntPtr h, out RECT r);
   [DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr h, IntPtr dc, uint flags);
 }
 '@
     }
+    # これを呼ばないと、拡大率が 100% でない画面で大きさが縮んで返り、右と下が切れる
+    [TsukinoWindowCapture]::SetProcessDPIAware() | Out-Null
     $h = $q.MainWindowHandle
     if ($h -eq [IntPtr]::Zero) { "the process has no main window"; exit 1 }
     $r = New-Object TsukinoWindowCapture+RECT

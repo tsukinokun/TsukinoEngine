@@ -72,6 +72,8 @@
 - `Tsukino::BuiltIn::ECS::SpringBoneComponent::ChainDef` — `Tsukino.BuiltIn/include/Tsukino/BuiltIn/ECS/Component/SpringBoneComponent.hpp`
 - `Tsukino::BuiltIn::ECS::SpringBoneComponent::ColliderDef` — `Tsukino.BuiltIn/include/Tsukino/BuiltIn/ECS/Component/SpringBoneComponent.hpp`
 - `Tsukino::BuiltIn::ECS::SpriteComponent` — `Tsukino.BuiltIn/include/Tsukino/BuiltIn/ECS/Component/SpriteComponent.hpp`
+- `Tsukino::BuiltIn::ECS::SurfaceGradeComponent` — `Tsukino.BuiltIn/include/Tsukino/BuiltIn/ECS/Component/SurfaceGradeComponent.hpp`
+- `Tsukino::BuiltIn::ECS::SurfaceGradeVolumeComponent` — `Tsukino.BuiltIn/include/Tsukino/BuiltIn/ECS/Component/SurfaceGradeComponent.hpp`
 - `Tsukino::BuiltIn::ECS::TerrainGenerationRequestComponent` — `Tsukino.BuiltIn/include/Tsukino/BuiltIn/ECS/Component/TerrainGenerationRequestComponent.hpp`
 - `Tsukino::BuiltIn::ECS::TransformComponent` — `Tsukino.BuiltIn/include/Tsukino/BuiltIn/ECS/Component/TransformComponent.hpp`
 - `Tsukino::BuiltIn::ECS::UIButtonFeedbackComponent` — `Tsukino.BuiltIn/include/Tsukino/BuiltIn/ECS/Component/UIButtonFeedbackComponent.hpp`
@@ -147,11 +149,18 @@
 - `Tsukino::Core::DebugTools::FrameProfiler` — `Tsukino.Core/include/Tsukino/Core/DebugTools/FrameProfiler.hpp`
 - `Tsukino::Core::DebugTools::FrameProfiler::SystemTiming` — `Tsukino.Core/include/Tsukino/Core/DebugTools/FrameProfiler.hpp`
 - `Tsukino::Core::DebugTools::ScopedProfileTimer` — `Tsukino.Core/include/Tsukino/Core/DebugTools/FrameProfiler.hpp`
+- `Tsukino::Core::Graph` — `Tsukino.Core/include/Tsukino/Core/Container/Graph.hpp`
+- `Tsukino::Core::Graph::Link` — `Tsukino.Core/include/Tsukino/Core/Container/Graph.hpp`
 - `Tsukino::Core::Log` — `Tsukino.Core/include/Tsukino/Core/Log.hpp`
+- `Tsukino::Core::Math::Random` — `Tsukino.Core/include/Tsukino/Core/Math/Random.hpp`
 - `Tsukino::Core::Math::matrix` — `Tsukino.Core/include/Tsukino/Core/Math/Matrix.hpp`
 - `Tsukino::Core::Path` — `Tsukino.Core/include/Tsukino/Core/Path.hpp`
 - `Tsukino::Core::Sequencer` — `Tsukino.Core/include/Tsukino/Core/Time/Sequencer.hpp`
 - `Tsukino::Core::Sequencer::Entry` — `Tsukino.Core/include/Tsukino/Core/Time/Sequencer.hpp`
+- `Tsukino::Core::StateMachine` — `Tsukino.Core/include/Tsukino/Core/State/StateMachine.hpp`
+- `Tsukino::Core::StateMachine::Handlers` — `Tsukino.Core/include/Tsukino/Core/State/StateMachine.hpp`
+- `Tsukino::Core::Testing::Registrar` — `Tsukino.Core/include/Tsukino/Core/Testing/UnitTest.hpp`
+- `Tsukino::Core::Testing::TestCase` — `Tsukino.Core/include/Tsukino/Core/Testing/UnitTest.hpp`
 - `Tsukino::Core::Window` — `Tsukino.Core/include/Tsukino/Core/Window.hpp`
 - `Tsukino::Core::Window::SafeArea` — `Tsukino.Core/include/Tsukino/Core/Window.hpp`
 - `Tsukino::ECS::EntityRef` — `Tsukino.Core/include/Tsukino/Core/ECS/EntityRef/EntityRef.hpp`
@@ -161,6 +170,8 @@
 - `Tsukino::ECS::ISystem` — `Tsukino.Core/include/Tsukino/Core/ECS/System/ISystem.hpp`
 - `Tsukino::ECS::Registry` — `Tsukino.Core/include/Tsukino/Core/ECS/Registry/Registry.hpp`
 - `Tsukino::ECS::ScopedConnection` — `Tsukino.Core/include/Tsukino/Core/ECS/Event/ScopedConnection.hpp`
+- `Tsukino::IO::DataTable` — `Tsukino.Core/include/Tsukino/Core/IO/DataTable.hpp`
+- `Tsukino::IO::DataTableDetail::RowReader` — `Tsukino.Core/include/Tsukino/Core/IO/DataTable.hpp`
 - `Tsukino::IO::FileSystem` — `Tsukino.Core/include/Tsukino/Core/IO/FileSystem.hpp`
 - `Tsukino::IO::FileWatcher` — `Tsukino.Core/include/Tsukino/Core/IO/FileWatcher.hpp`
 - `Tsukino::IO::FileWatcher::Entry` — `Tsukino.Core/include/Tsukino/Core/IO/FileWatcher.hpp`
@@ -198,9 +209,11 @@
 - `Tsukino::Core::Math::Easing::` の関数 Clamp01(), Damp(), Evaluate(), InCubic(), InOutCubic(), InOutQuad(), InOutSine(), InQuad(), Linear(), OutBack(), OutBounce(), OutCubic(), OutElastic(), OutQuad(), Punch() — `Tsukino.Core/include/Tsukino/Core/Math/Easing.hpp`
 - `Tsukino::Core::Math::Spring::` の関数 Step() — `Tsukino.Core/include/Tsukino/Core/Math/Spring.hpp`
 - `Tsukino::Core::Math::` の関数 Intersects(), IsPointInRect(), SlerpShortestPath(), ToDegrees(), ToRadians() — `Tsukino.Core/include/Tsukino/Core/Math/MathHelper.hpp`
+- `Tsukino::Core::Testing::` の関数 Cases(), Check(), FailureCount(), RunAll() — `Tsukino.Core/include/Tsukino/Core/Testing/UnitTest.hpp`
 - `Tsukino::Core::Utf8::` の関数 Append(), CountCodepoints(), DecodeNext(), PopBack() — `Tsukino.Core/include/Tsukino/Core/Utf8.hpp`
 - `Tsukino::Core::` の関数 CreateRef() — `Tsukino.Core/include/Tsukino/Core/Memory.hpp`
 - `Tsukino::ECS::` の関数 load_minimal(), save_minimal() — `Tsukino.Core/include/Tsukino/Core/ECS/EntityRef/EntityRef.hpp`
+- `Tsukino::IO::DataTableDetail::` の関数 CallLoad() — `Tsukino.Core/include/Tsukino/Core/IO/DataTable.hpp`
 - `Tsukino::IO::HotReload::` の関数 Poll(), SetPaused(), Watch() — `Tsukino.Core/include/Tsukino/Core/IO/HotReload.hpp`
 - `Tsukino::IO::` の関数 LoadOptional() — `Tsukino.Core/include/Tsukino/Core/IO/CerealOptional.hpp`
 - `Tsukino::IO::` の関数 TryLoadJson(), TrySaveJson() — `Tsukino.Core/include/Tsukino/Core/IO/JsonFile.hpp`
@@ -325,7 +338,7 @@
 - `Tsukino::EngineIntegration::PrimitiveShape`（列挙型）— `Tsukino.EngineIntegration/include/Tsukino/EngineIntegration/Scene/SceneHelpers.hpp`
 - `Tsukino::BuiltIn::ECS::DirectionalLightSystem`（型の別名）— `Tsukino.EngineIntegration/include/Tsukino/EngineIntegration/ECS/System/LightSystem.hpp`
 - `Tsukino::BuiltIn::ECS::` の関数 ResolveBoneNodeIndex() — `Tsukino.EngineIntegration/include/Tsukino/EngineIntegration/ECS/BoneLookup.hpp`
-- `Tsukino::EngineIntegration::` の関数 AddCamera(), AddDefaultSystems(), AddDefaultUISystems(), AddDirectionalLight(), AddUICamera(), AttachPrimitive(), CreatePrimitive(), CreateUIPanel(), CreateUIText(), GetEngineContext(), LoadAsset(), PlayAudio() — `Tsukino.EngineIntegration/include/Tsukino/EngineIntegration/Scene/SceneHelpers.hpp`
+- `Tsukino::EngineIntegration::` の関数 AddCamera(), AddDefaultSystems(), AddDefaultUISystems(), AddDirectionalLight(), AddUICamera(), AttachPrimitive(), CreateModel(), CreateModelAsset(), CreatePrimitive(), CreateUIPanel(), CreateUIText(), GetEngineContext(), LoadAsset(), PlayAudio() — `Tsukino.EngineIntegration/include/Tsukino/EngineIntegration/Scene/SceneHelpers.hpp`
 
 ## Tsukino.GraphicsCommon — [`api/Tsukino.GraphicsCommon.md`](api/Tsukino.GraphicsCommon.md)
 
@@ -339,6 +352,7 @@
 - `Tsukino::GraphicsCommon::Float3` — `Tsukino.GraphicsCommon/include/Tsukino/GraphicsCommon/Vertex/PackedFloat.hpp`
 - `Tsukino::GraphicsCommon::Float4` — `Tsukino.GraphicsCommon/include/Tsukino/GraphicsCommon/Vertex/PackedFloat.hpp`
 - `Tsukino::GraphicsCommon::MaterialData` — `Tsukino.GraphicsCommon/include/Tsukino/GraphicsCommon/Material/MaterialData.hpp`
+- `Tsukino::GraphicsCommon::MeshBuilder` — `Tsukino.GraphicsCommon/include/Tsukino/GraphicsCommon/Mesh/MeshBuilder.hpp`
 - `Tsukino::GraphicsCommon::MeshData` — `Tsukino.GraphicsCommon/include/Tsukino/GraphicsCommon/Mesh/MeshData.hpp`
 - `Tsukino::GraphicsCommon::ModelData` — `Tsukino.GraphicsCommon/include/Tsukino/GraphicsCommon/Model/ModelData.hpp`
 - `Tsukino::GraphicsCommon::NodeData` — `Tsukino.GraphicsCommon/include/Tsukino/GraphicsCommon/Node/NodeData.hpp`
@@ -410,6 +424,7 @@
 - `Tsukino::Renderer::CBufferSkinningPrev` — `Tsukino.Renderer/include/Tsukino/Renderer/ConstantBuffer.hpp`
 - `Tsukino::Renderer::CBufferSky` — `Tsukino.Renderer/include/Tsukino/Renderer/ConstantBuffer.hpp`
 - `Tsukino::Renderer::CBufferSphereColorGrade` — `Tsukino.Renderer/include/Tsukino/Renderer/ConstantBuffer.hpp`
+- `Tsukino::Renderer::CBufferSurfaceGrade` — `Tsukino.Renderer/include/Tsukino/Renderer/ConstantBuffer.hpp`
 - `Tsukino::Renderer::CBufferTransform` — `Tsukino.Renderer/include/Tsukino/Renderer/ConstantBuffer.hpp`
 - `Tsukino::Renderer::ClipRect` — `Tsukino.Renderer/include/Tsukino/Renderer/DrawCommand.hpp`
 - `Tsukino::Renderer::DebugDraw` — `Tsukino.Renderer/include/Tsukino/Renderer/DebugDraw.hpp`
@@ -499,5 +514,5 @@
 - `Tsukino::Renderer::TextureHandle`（型の別名）— `Tsukino.Renderer/include/Tsukino/Renderer/GpuHandles.hpp`
 - `Tsukino::Renderer::` の関数 GetGpuPassName() — `Tsukino.Renderer/include/Tsukino/Renderer/GpuTiming.hpp`
 - `Tsukino::Renderer::` の関数 GetRenderQualityName(), GetRenderQualityPreset(), RecommendRenderQuality() — `Tsukino.Renderer/include/Tsukino/Renderer/RenderQuality.hpp`
-- `Tsukino::Renderer::` の定数 MAX_LIGHTS, kMaxAmbientParticles, kMotionBlurMaxSamples, kShadowCascadeCount — `Tsukino.Renderer/include/Tsukino/Renderer/ConstantBuffer.hpp`
+- `Tsukino::Renderer::` の定数 MAX_LIGHTS, MAX_SURFACE_GRADE_VOLUMES, kMaxAmbientParticles, kMotionBlurMaxSamples, kShadowCascadeCount — `Tsukino.Renderer/include/Tsukino/Renderer/ConstantBuffer.hpp`
 - `Tsukino::Renderer::` の定数 kGpuPassCount — `Tsukino.Renderer/include/Tsukino/Renderer/GpuTiming.hpp`
