@@ -310,6 +310,8 @@ namespace Tsukino::BuiltIn::ECS {
             Tsukino::Renderer::CBufferMaterial& materialData = ctx->renderer->GetDrawQueue().AllocMaterialData();
             materialData.baseColor                           = sprite.tintColor;
             materialData.baseColor.w                         = sprite.tintColor.w * groupAlpha;
+            // 画像の一部だけを使う（9 スライスのときは、この後で1枚ずつ上書きする）
+            materialData.spriteUv = hlslpp::float4(sprite.uvRect.xy, sprite.uvRect.zw - sprite.uvRect.xy);
             // 霧の掛け方（ワールド空間のときだけ効く）。加算は霧の色へ寄せず、光を弱める
             materialData.spriteFog = hlslpp::float4(isAdditive ? 1.0f : 0.0f, 0.0f, 0.0f, 0.0f);
 

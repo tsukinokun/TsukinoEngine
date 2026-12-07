@@ -7,6 +7,11 @@ carve-out for `Tsukino.Renderer` described under **API stability** in the README
 
 ## [Unreleased]
 
+### Fixed
+
+- **`SpriteComponent::uvRect` was ignored.** A sprite now shows only that part of its image (left, top, right, bottom), so
+  frames can be kept in one image. The drawn size does not change; not combined with the 9-slice.
+
 ### Added
 
 - **Closing the window from the game.** `Window::RequestClose()` makes the next `ProcessMessages` return false (a "Quit" button).

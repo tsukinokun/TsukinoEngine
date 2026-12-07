@@ -74,7 +74,8 @@ namespace Tsukino::BuiltIn::ECS {
 
         // UV座標（画像のどの部分を切り取るか）
         // x, y: 左上の開始UV座標 (デフォルト 0, 0)
-        // z, w: 右下の終了UV座標 または UVの幅と高さ (デフォルト 1, 1 で画像全体)
+        // z, w: 右下の終了UV座標 (デフォルト 1, 1 で画像全体)
+        // 描く大きさは変わらない（コマを並べた画像では UIRectComponent で1コマの大きさにする）。9 スライスとは一緒に使えない
         hlslpp::float4 uvRect = hlslpp::float4(0.0f, 0.0f, 1.0f, 1.0f);
 
         // 描画順（小さいほど先に描かれる）。RenderPass::Overlayへ積まれるスプライトは
