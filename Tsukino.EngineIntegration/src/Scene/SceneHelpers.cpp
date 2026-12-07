@@ -245,14 +245,14 @@ namespace Tsukino::EngineIntegration {
     //--------------------------------------------------------------
     //! @brief 読み込んだ音を鳴らします。
     //--------------------------------------------------------------
-    bool PlayAudio(Tsukino::ECS::Scene& scene, Tsukino::Asset::AssetHandle sound, float volume, bool loop) {
+    bool PlayAudio(Tsukino::ECS::Scene& scene, Tsukino::Asset::AssetHandle sound, float volume, bool loop, u8 bus) {
         EngineContext& context = GetEngineContext(scene);
         const auto     audio   = std::dynamic_pointer_cast<Tsukino::Asset::AudioAsset>(context.assetManager->Get(sound));
         if(!audio) {
             Tsukino::Core::Log::Error("PlayAudio: the handle is not a loaded sound asset. Nothing is played.");
             return false;
         }
-        context.audioManager->Play(*audio, loop, volume);
+        context.audioManager->Play(*audio, loop, volume, bus);
         return true;
     }
 

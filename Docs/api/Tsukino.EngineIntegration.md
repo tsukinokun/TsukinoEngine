@@ -230,4 +230,4 @@
 | `Tsukino::ECS::Entity CreateUIText(Tsukino::ECS::Scene &scene, const std::string &text, const hlslpp::float2 &position, const hlslpp::float4 &color=hlslpp::float4(1.0f, 1.0f, 1.0f, 1.0f), Tsukino::ECS::Entity parent=entt::null, int sortOrder=1, const hlslpp::float2 &boxSize=hlslpp::float2(0.0f, 0.0f), float scale=1.0f)` | 文字を画面 UI に置きます。 |
 | `EngineContext & GetEngineContext(Tsukino::ECS::Scene &scene)` | シーンのエンジンコンテキスト（AssetManager・AudioManager など）を取得します。 |
 | `Tsukino::Asset::AssetHandle LoadAsset(Tsukino::ECS::Scene &scene, const std::string &path)` | アセットを読み込みます（モデル・音・テクスチャ・シェーダーなど、拡張子で種類が決まる）。 |
-| `bool PlayAudio(Tsukino::ECS::Scene &scene, Tsukino::Asset::AssetHandle sound, float volume=1.0f, bool loop=false)` | 読み込んだ音を鳴らします。 |
+| `bool PlayAudio(Tsukino::ECS::Scene &scene, Tsukino::Asset::AssetHandle sound, float volume=1.0f, bool loop=false, u8 bus=0)` | 読み込んだ音を鳴らします。 |

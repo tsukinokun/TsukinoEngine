@@ -136,10 +136,11 @@ namespace Tsukino::EngineIntegration {
     //! @param sound  [in] LoadAsset で読んだ音（.wav / .mp3 / .flac）
     //! @param volume [in] 音量（0〜1）
     //! @param loop   [in] ループするか
+    //! @param bus    [in] 属するバス（AudioManager::SetBusVolume でまとめて音量を変えられる）
     //! @return true: AudioManager::Play を呼んだ / false: 音ではない・読めていない（ログに理由を出す）
     //! @note  名前が PlaySound でないのは、Windows の mmsystem.h が PlaySound をマクロで定義しているため
     //--------------------------------------------------------------
-    bool PlayAudio(Tsukino::ECS::Scene& scene, Tsukino::Asset::AssetHandle sound, float volume = 1.0f, bool loop = false);
+    bool PlayAudio(Tsukino::ECS::Scene& scene, Tsukino::Asset::AssetHandle sound, float volume = 1.0f, bool loop = false, u8 bus = 0);
 
     //--------------------------------------------------------------
     //! @brief 画面 UI（スプライト・文字・クリック）に要る組み込みシステムを、正しい順番でまとめて登録します。

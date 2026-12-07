@@ -9,6 +9,9 @@ carve-out for `Tsukino.Renderer` described under **API stability** in the README
 
 ### Added
 
+- **Closing the window from the game.** `Window::RequestClose()` makes the next `ProcessMessages` return false (a "Quit" button).
+- **`PlayAudio` takes a bus**, so its sounds follow `AudioManager::SetBusVolume`.
+
 - **Weighted choice.** `Random::NextWeighted(weights)` picks an index in proportion to its weight (drop tables, random events).
 
 - **Faded worlds that regain their colour.** `SurfaceGradeComponent` (scene-wide saturation and tint) and

@@ -86,14 +86,14 @@ AssetHandle    CreateModelAsset(Scene&, const std::string& name /*unique*/, cons
 Entity         CreateModel(Scene&, AssetHandle model, const float3& position, const float3& scale = {1,1,1});
 EngineContext& GetEngineContext(Scene&);   // assetManager audioManager renderer inputSystem prefabFactory builtinAssets (in lambdas: ctx.engine)
 AssetHandle    LoadAsset(Scene&, const std::string& path);   // "Assets/…"; on failure handle.IsValid() is false and the log says why
-bool           PlayAudio(Scene&, AssetHandle sound, float volume = 1, bool loop = false);   // true if played
+bool           PlayAudio(Scene&, AssetHandle sound, float volume = 1, bool loop = false, u8 bus = 0);   // true if played; volume per bus: audioManager->SetBusVolume(bus, v)
 ```
 
 Also: `scene.CreateEntity()` / `scene.DestroyEntity(e)` (deferred) / `registry.AddComponent<T>(e)` `GetComponent<T>(e)` `HasComponent<T>(e)`
 `try_get<T>(e)` `RemoveComponent<T>(e)` `IsValid(e)` / `for(auto e : registry.View<A, B>())` (do not add or remove A/B while iterating) /
 custom system `scene.AddSystem(std::make_shared<S>(), priority)` (`Tsukino::ECS::ISystem::Update(Registry&, float)`) /
 keys `ctx.engine.inputSystem->IsKeyDown(Tsukino::Input::KeyCode::Space)` (`IsKeyPressed` = this frame only) /
-background `GetEngineContext(scene).renderer->SetClearColor(r, g, b, 1)` / log `Tsukino::Core::Log::Info/Warn/Error(std::string)`.
+background `GetEngineContext(scene).renderer->SetClearColor(r, g, b, 1)` / quit `GetEngineContext(scene).window->RequestClose()` / log `Tsukino::Core::Log::Info/Warn/Error(std::string)`.
 
 ## Main components (namespace `Tsukino::BuiltIn::ECS`)
 
