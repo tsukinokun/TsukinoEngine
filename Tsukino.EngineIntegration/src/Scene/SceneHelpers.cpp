@@ -34,6 +34,9 @@
 #include <Tsukino/BuiltIn/ECS/Component/PointerTargetComponent.hpp>
 #include <Tsukino/Engine/Asset/AssetManager.hpp>
 #include <Tsukino/Engine/Asset/Audio/AudioAsset.hpp>
+#include <Tsukino/Engine/Asset/Material/MaterialAsset.hpp>
+#include <Tsukino/Engine/Asset/Model/ModelAsset.hpp>
+#include <Tsukino/Engine/Asset/Util/AssetHandleGenerator.hpp>
 #include <Tsukino/Audio/AudioManager.hpp>
 #include <Tsukino/Core/Path.hpp>
 #include <Tsukino/Core/Log.hpp>
@@ -191,6 +194,52 @@ namespace Tsukino::EngineIntegration {
     //--------------------------------------------------------------
     Tsukino::Asset::AssetHandle LoadAsset(Tsukino::ECS::Scene& scene, const std::string& path) {
         return GetEngineContext(scene).assetManager->Load(Tsukino::Core::Path(path));
+    }
+
+    //----------------------------------------------------------------------------
+    //! コードで作ったメッシュを、モデルのアセットとして登録します。
+    //----------------------------------------------------------------------------
+    Tsukino::Asset::AssetHandle CreateModelAsset(Tsukino::ECS::Scene&                         scene,
+                                                 const std::string&                           name,
+                                                 const Tsukino::GraphicsCommon::MeshData&     mesh,
+                                                 const Tsukino::GraphicsCommon::MaterialData& material) {
+        using namespace Tsukino::Asset;
+        AssetManager& assets = *GetEngineContext(scene).assetManager;
+
+        auto materialAsset  = std::make_shared<MaterialAsset>();
+        materialAsset->data = material;
+        if(!material.albedoMap.empty())
+            materialAsset->albedoHandle = LoadAsset(scene, material.albedoMap);
+        const AssetHandle materialHandle = AssetHandleGenerator::GenerateFromKey("tsukino.runtime|material|" + name);
+        materialAsset->SetHandle(materialHandle);
+        assets.RegisterAsset(materialHandle, materialAsset);
+
+        auto model = std::make_shared<ModelAsset>();
+        model->modelData.meshes.push_back(mesh);
+        model->modelData.meshes.back().materialIndex = 0;
+        model->modelData.materials.push_back(material);
+        model->materialHandles.push_back(materialHandle);
+        Tsukino::GraphicsCommon::NodeData node;
+        node.name = name;
+        node.meshIndices.push_back(0);
+        model->modelData.nodes.push_back(node);
+        const AssetHandle handle = AssetHandleGenerator::GenerateFromKey("tsukino.runtime|model|" + name);
+        model->SetHandle(handle);
+        assets.RegisterAsset(handle, model);
+        return handle;
+    }
+
+    //----------------------------------------------------------------------------
+    //! モデルを置きます。
+    //----------------------------------------------------------------------------
+    Tsukino::ECS::Entity
+    CreateModel(Tsukino::ECS::Scene& scene, Tsukino::Asset::AssetHandle model, const hlslpp::float3& position, const hlslpp::float3& scale) {
+        const Tsukino::ECS::Entity entity    = scene.CreateEntity();
+        auto&                      transform = scene.GetRegistry().AddComponent<Tsukino::BuiltIn::ECS::TransformComponent>(entity);
+        transform.position                   = position;
+        transform.scale                      = scale;
+        scene.GetRegistry().AddComponent<Tsukino::BuiltIn::ECS::ModelComponent>(entity).modelHandle = model;
+        return entity;
     }
 
     //--------------------------------------------------------------

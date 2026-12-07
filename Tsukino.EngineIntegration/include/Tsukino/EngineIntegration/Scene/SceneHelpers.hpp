@@ -12,6 +12,11 @@
 
 #include <string>
 
+namespace Tsukino::GraphicsCommon {
+    struct MeshData;        // 前方宣言
+    struct MaterialData;    // 前方宣言
+}    // namespace Tsukino::GraphicsCommon
+
 // 名前空間 : Tsukino::EngineIntegration
 namespace Tsukino::EngineIntegration {
     struct EngineContext;    // 前方宣言
@@ -102,6 +107,28 @@ namespace Tsukino::EngineIntegration {
     //! @return ハンドル（失敗すると無効なハンドル。理由はログに出る）
     //--------------------------------------------------------------
     Tsukino::Asset::AssetHandle LoadAsset(Tsukino::ECS::Scene& scene, const std::string& path);
+
+    //! コードで作ったメッシュを、モデルのアセットとして登録します。
+    //! @param  [in,out] scene    シーン
+    //! @param  [in]     name     ほかと重ならない名前（同じ名前で登録し直すと置き換わる。表示中のモデルの形は変わらない）
+    //! @param  [in]     mesh     メッシュ（MeshBuilder で作れる）
+    //! @param  [in]     material マテリアル（albedoMap に画像のパスを書くと読み込む）
+    //! @return モデルのハンドル（ModelComponent::modelHandle に入れる）
+    Tsukino::Asset::AssetHandle CreateModelAsset(Tsukino::ECS::Scene&                         scene,
+                                                 const std::string&                           name,
+                                                 const Tsukino::GraphicsCommon::MeshData&     mesh,
+                                                 const Tsukino::GraphicsCommon::MaterialData& material);
+
+    //! モデルを置きます。
+    //! @param  [in,out] scene    置き先のシーン
+    //! @param  [in]     model    モデルのハンドル
+    //! @param  [in]     position 位置
+    //! @param  [in]     scale    大きさ
+    //! @return 置いたエンティティ（TransformComponent・ModelComponent）
+    Tsukino::ECS::Entity CreateModel(Tsukino::ECS::Scene&         scene,
+                                     Tsukino::Asset::AssetHandle  model,
+                                     const hlslpp::float3&        position,
+                                     const hlslpp::float3&        scale = hlslpp::float3(1.0f, 1.0f, 1.0f));
 
     //--------------------------------------------------------------
     //! @brief 読み込んだ音を鳴らします。
