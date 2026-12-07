@@ -15,6 +15,8 @@ carve-out for `Tsukino.Renderer` described under **API stability** in the README
 ### Added
 
 - **Closing the window from the game.** `Window::RequestClose()` makes the next `ProcessMessages` return false (a "Quit" button).
+- **Opening a web page.** `Window::OpenUrl(url)` opens the default browser (http and https only).
+- **`DataTable::Append`** adds the rows of another file, so a large table can be split.
 - **`PlayAudio` takes a bus**, so its sounds follow `AudioManager::SetBusVolume`.
 
 - **Weighted choice.** `Random::NextWeighted(weights)` picks an index in proportion to its weight (drop tables, random events).

@@ -93,7 +93,7 @@ Also: `scene.CreateEntity()` / `scene.DestroyEntity(e)` (deferred) / `registry.A
 `try_get<T>(e)` `RemoveComponent<T>(e)` `IsValid(e)` / `for(auto e : registry.View<A, B>())` (do not add or remove A/B while iterating) /
 custom system `scene.AddSystem(std::make_shared<S>(), priority)` (`Tsukino::ECS::ISystem::Update(Registry&, float)`) /
 keys `ctx.engine.inputSystem->IsKeyDown(Tsukino::Input::KeyCode::Space)` (`IsKeyPressed` = this frame only) /
-background `GetEngineContext(scene).renderer->SetClearColor(r, g, b, 1)` / quit `GetEngineContext(scene).window->RequestClose()` / log `Tsukino::Core::Log::Info/Warn/Error(std::string)`.
+background `GetEngineContext(scene).renderer->SetClearColor(r, g, b, 1)` / quit `GetEngineContext(scene).window->RequestClose()` / web page `Core::Window::OpenUrl("https://...")` (only when the player presses something) / log `Tsukino::Core::Log::Info/Warn/Error(std::string)`.
 
 ## Main components (namespace `Tsukino::BuiltIn::ECS`)
 
@@ -230,7 +230,7 @@ AttachPrimitive(m_scene, entities["Center"], PrimitiveShape::Cube);   // visuals
 | `Math/Random.hpp` | `Core::Math::Random r(seed); r.NextInt(1, 6); r.NextFloat(); r.Shuffle(v); r.NextWeighted(weights);` same seed = same sequence everywhere; serializable |
 | `Container/Graph.hpp` | `Core::Graph<Node, Edge>`: `AddNode` `AddEdge` `Links(n)` `Distances(start)` `ShortestPath(a, b, costOfEdge)` |
 | `State/StateMachine.hpp` | `Core::StateMachine<Enum, Context>`: `Configure(state, {onEnter, onUpdate, onExit})` `Start` `RequestChange` `Update` `Restore` |
-| `IO/DataTable.hpp` | `IO::DataTable<Row>`: `Load("Assets/Data/Items.json", "items")` then `Find(id)`; mistakes fail with the row's id (`Error()`) |
+| `IO/DataTable.hpp` | `IO::DataTable<Row>`: `Load("Assets/Data/Items.json", "items")` then `Find(id)`; mistakes fail with the row's id (`Error()`). `Append` adds rows from another file |
 | `Testing/UnitTest.hpp` | `TEST(Name) { CHECK(x == 1); }` and `return Tsukino::Core::Testing::RunAll(argc, argv);` in a `ConsoleApp` with `tsukino_link()` |
 
 A `DataTable` row needs `std::string id` and a free `load(Archive&, Row&)` in its own namespace that reads every field **except** `id`.

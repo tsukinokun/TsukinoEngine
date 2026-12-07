@@ -288,6 +288,11 @@ namespace Tsukino::Core {
         //! @note   次の ProcessMessages が false を返す
         void RequestClose();
 
+        //! 既定のブラウザでページを開きます。プレイヤーが押したときだけ呼んでください。
+        //! @param  [in] url アドレス（http:// か https:// で始まる物だけ）
+        //! @return 開けたら true
+        static bool OpenUrl(const std::string& url);
+
     private:
         //--------------------------------------------------------------
         //! @brief 入力を通知先へ渡す関数

@@ -4,6 +4,7 @@
 //! @author 山﨑愛
 //--------------------------------------------------------------
 #include "Tsukino/Core/Window.hpp"
+#include <Tsukino/Core/Log.hpp>
 
 #include <SDL3/SDL_metal.h>
 #if defined(__APPLE__)
@@ -805,6 +806,21 @@ namespace Tsukino::Core {
             // 通常のウィンドウは、デスクトップの解像度のまま枠なしで全画面にする
             SDL_SetWindowFullscreen(m_window, enable);
         }
+    }
+
+    //----------------------------------------------------------------------------
+    //! 既定のブラウザでページを開きます。
+    //----------------------------------------------------------------------------
+    bool Window::OpenUrl(const std::string& url) {
+        if(url.rfind("https://", 0) != 0 && url.rfind("http://", 0) != 0) {
+            Log::Warn("Window::OpenUrl: only http and https addresses can be opened: " + url);
+            return false;
+        }
+        if(!SDL_OpenURL(url.c_str())) {
+            Log::Warn(std::string("Window::OpenUrl: ") + SDL_GetError());
+            return false;
+        }
+        return true;
     }
 
     //----------------------------------------------------------------------------

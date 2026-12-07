@@ -73,33 +73,25 @@ namespace Tsukino::IO {
             return LoadFromText(FileSystem::ReadText(filePath), key, path);
         }
 
+        //! ファイルから読んだ行を、今の行の後ろに足します（表を何枚かに分けて書くとき）。失敗したら表を変えず、理由をログへ出します。
+        //! @param  [in] path ファイルのパス
+        //! @param  [in] key  ルートの項目の名前（値は行の配列）
+        //! @return 読めたか。前からある行と id が重なっていても失敗になる。
+        bool Append(const std::string& path, const char* key) {
+            const Tsukino::Core::Path filePath(path);
+            if(!FileSystem::Exists(filePath)) {
+                return Fail(path + ": file not found");
+            }
+            return Read(FileSystem::ReadText(filePath), key, path, m_rows, m_indices);
+        }
+
         //! 文字列から読みます。失敗したら表を変えず、理由をログへ出します。
         //! @param  [in] text       JSON の文字列
         //! @param  [in] key        ルートの項目の名前（値は行の配列）
         //! @param  [in] sourceName ログに出す名前
         //! @return 読めたか。
         bool LoadFromText(const std::string& text, const char* key, const std::string& sourceName) {
-            std::vector<DataTableDetail::RowReader<TRow>> readers;
-            try {
-                std::istringstream       stream(text);
-                cereal::JSONInputArchive archive(stream);
-                archive(cereal::make_nvp(key, readers));
-            } catch(const std::exception& e) {
-                return Fail(sourceName + ": " + e.what());
-            }
-
-            std::vector<TRow>                    rows;
-            std::unordered_map<std::string, u32> indices;
-            for(auto& reader : readers) {
-                if(!indices.emplace(reader.row.id, static_cast<u32>(rows.size())).second) {
-                    return Fail(sourceName + ": row '" + reader.row.id + "': the id is used twice");
-                }
-                rows.push_back(std::move(reader.row));
-            }
-            m_rows    = std::move(rows);
-            m_indices = std::move(indices);
-            m_error.clear();
-            return true;
+            return Read(text, key, sourceName, {}, {});
         }
 
         //! id から行の番号を探します。
@@ -134,6 +126,35 @@ namespace Tsukino::IO {
             m_error = std::move(error);
             Tsukino::Core::Log::Error("DataTable: " + m_error + ". The table is left unchanged.");
             return false;
+        }
+
+        //! 文字列から行を読み、rows の後ろに足した物を表にします。失敗したら表を変えません。
+        //! @param  [in] text       JSON の文字列
+        //! @param  [in] key        ルートの項目の名前（値は行の配列）
+        //! @param  [in] sourceName ログに出す名前
+        //! @param  [in] rows       前に置く行
+        //! @param  [in] indices    前に置く行の、id から番号
+        //! @return 読めたか。
+        bool Read(const std::string& text, const char* key, const std::string& sourceName, std::vector<TRow> rows, std::unordered_map<std::string, u32> indices) {
+            std::vector<DataTableDetail::RowReader<TRow>> readers;
+            try {
+                std::istringstream       stream(text);
+                cereal::JSONInputArchive archive(stream);
+                archive(cereal::make_nvp(key, readers));
+            } catch(const std::exception& e) {
+                return Fail(sourceName + ": " + e.what());
+            }
+
+            for(auto& reader : readers) {
+                if(!indices.emplace(reader.row.id, static_cast<u32>(rows.size())).second) {
+                    return Fail(sourceName + ": row '" + reader.row.id + "': the id is used twice");
+                }
+                rows.push_back(std::move(reader.row));
+            }
+            m_rows    = std::move(rows);
+            m_indices = std::move(indices);
+            m_error.clear();
+            return true;
         }
 
         std::vector<TRow>                    m_rows;       // 行

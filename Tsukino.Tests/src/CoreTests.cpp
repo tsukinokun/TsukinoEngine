@@ -174,6 +174,12 @@ TEST(DataTableLoadsRows) {
     CHECK(!table.Find("c"));
 }
 
+TEST(DataTableReportsMissingFile) {
+    Tsukino::IO::DataTable<Item> table;
+    CHECK(!table.Append("no-such-file.json", "items"));
+    CHECK(!table.Error().empty() && table.Rows().empty());
+}
+
 TEST(DataTableReportsBadRows) {
     Tsukino::IO::DataTable<Item> table;
     const auto                   load = [&](const char* json) { return table.LoadFromText(json, "items", "test.json"); };
