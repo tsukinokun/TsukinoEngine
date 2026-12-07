@@ -41,6 +41,17 @@ TEST(RandomStaysInRange) {
     CHECK(random.NextIndex(0) == 0);
 }
 
+TEST(RandomPicksByWeight) {
+    Random                 random(11);
+    const std::vector<int> weights   = {1, 0, 3, -5};
+    int                    counts[4] = {};
+    for(int i = 0; i < 4000; ++i) ++counts[random.NextWeighted(weights)];
+    CHECK(counts[0] > 850 && counts[0] < 1150);
+    CHECK(counts[1] == 0 && counts[3] == 0);
+    CHECK(random.NextWeighted(std::vector<int>{0, 0}) == 0);
+    CHECK(random.NextWeighted(std::vector<int>{}) == 0);
+}
+
 TEST(RandomRestoresFromJson) {
     Random random(123);
     random.NextU32();

@@ -226,7 +226,7 @@
 - **Tsukino::Core::Log** — `Tsukino.Core/include/Tsukino/Core/Log.hpp`
   - Info(), Warn(), Error(), SetLogFile(), CloseLogFile()
 - **Tsukino::Core::Math::Random** — `Tsukino.Core/include/Tsukino/Core/Math/Random.hpp`
-  - Random(), NextU32(), NextIndex(), NextInt(), NextFloat(), Shuffle(), operator==(), serialize()
+  - Random(), NextU32(), NextIndex(), NextInt(), NextFloat(), NextWeighted(), Shuffle(), operator==(), serialize()
 - **Tsukino::Core::Math::matrix** — `Tsukino.Core/include/Tsukino/Core/Math/Matrix.hpp`
   - identity(), translate(), translate(), scale(), scale(), scale(), rotateX(), rotateY(), rotateZ(), rotateXYZ(), rotateAxis(), lookAtLH(), perspectiveFovLH(), perspectiveFovInfiniteFarPlaneLH(), orthographicOffCenterLH(), fromQuaternion(), rotate(), decomposePositionRotation(), matrix()
 - **Tsukino::Core::Path** — `Tsukino.Core/include/Tsukino/Core/Path.hpp`

@@ -226,7 +226,7 @@ AttachPrimitive(m_scene, entities["Center"], PrimitiveShape::Cube);   // visuals
 
 | Header | Use |
 |---|---|
-| `Math/Random.hpp` | `Core::Math::Random r(seed); r.NextInt(1, 6); r.NextFloat(); r.Shuffle(v);` same seed = same sequence everywhere; serializable |
+| `Math/Random.hpp` | `Core::Math::Random r(seed); r.NextInt(1, 6); r.NextFloat(); r.Shuffle(v); r.NextWeighted(weights);` same seed = same sequence everywhere; serializable |
 | `Container/Graph.hpp` | `Core::Graph<Node, Edge>`: `AddNode` `AddEdge` `Links(n)` `Distances(start)` `ShortestPath(a, b, costOfEdge)` |
 | `State/StateMachine.hpp` | `Core::StateMachine<Enum, Context>`: `Configure(state, {onEnter, onUpdate, onExit})` `Start` `RequestChange` `Update` `Restore` |
 | `IO/DataTable.hpp` | `IO::DataTable<Row>`: `Load("Assets/Data/Items.json", "items")` then `Find(id)`; mistakes fail with the row's id (`Error()`) |
