@@ -64,7 +64,7 @@ namespace Tsukino::Input {
     //----------------------------------------------------------------------------
     //! 状態を読み直し、振動の残り時間を進めます。
     //----------------------------------------------------------------------------
-    void Gamepad::Poll(float deltaTime, bool active) {
+    void Gamepad::Poll(float deltaTime, bool active, bool canOpen) {
         // 前フレームの状態として保存する（IsButtonPressed の判定に使う）
         m_previousButtons = m_currentButtons;
 
@@ -81,6 +81,8 @@ namespace Tsukino::Input {
 
         // 未接続のスロットは間隔を空けて確かめる
         if(!m_connected) {
+            if(!canOpen)
+                return;
             m_reconnectTimer -= deltaTime;
             if(m_reconnectTimer > 0.0f)
                 return;
@@ -88,13 +90,15 @@ namespace Tsukino::Input {
         }
 
         //----------------------------------------------------------------------------
-        // 未接続なら、つながっている機器のうちスロット番号目を開く
+        // 未接続なら、つながっている機器のうち、まだどのスロットも開いていない最初の1台を開く
+        // （番号目で選ぶと、1台が抜けたときに番号が詰まり、2つのスロットが同じ1台を読んでしまう）
         //----------------------------------------------------------------------------
         if(!m_handle) {
             int             count = 0;
             SDL_JoystickID* ids   = SDL_GetGamepads(&count);
-            if(ids && static_cast<int>(m_userIndex) < count) {
-                m_handle = SDL_OpenGamepad(ids[m_userIndex]);
+            for(int i = 0; ids && i < count && !m_handle; ++i) {
+                if(!SDL_GetGamepadFromID(ids[i]))
+                    m_handle = SDL_OpenGamepad(ids[i]);
             }
             SDL_free(ids);
         }

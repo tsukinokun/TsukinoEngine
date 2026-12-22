@@ -229,10 +229,14 @@ namespace Tsukino::Input {
             m_gamepadSubsystemReady = true;
         }
 
+        // つないだ機器は、いちばん若い空きスロットに入れる（抜けた1台をつなぎ直すと、元のスロットへ戻る）
+        bool canOpen = true;
         for(Gamepad& gamepad : m_gamepads) {
-            gamepad.Poll(deltaTime, windowFocused);
-            if(!gamepad.IsConnected())
+            gamepad.Poll(deltaTime, windowFocused, canOpen);
+            if(!gamepad.IsConnected()) {
+                canOpen = false;
                 continue;
+            }
 
             const float leftLength    = hlslpp::length(gamepad.GetLeftStick());
             const float rightLength   = hlslpp::length(gamepad.GetRightStick());

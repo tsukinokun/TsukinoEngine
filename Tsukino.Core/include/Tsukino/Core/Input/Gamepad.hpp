@@ -36,7 +36,7 @@ namespace Tsukino::Input {
         static constexpr float kStickButtonReleaseThreshold = 0.4f;
 
         //! 状態を読むスロットを指定して初期化します。
-        //! @param  [in] userIndex スロット番号（0〜3）。つながっているゲームパッドのうち、この番号目を読みます。
+        //! @param  [in] userIndex スロット番号（0〜3）。ログに出す番号で、どの1台を読むかはつないだ順に決まります。
         explicit Gamepad(u32 userIndex = 0);
 
         //! 開いているゲームパッドを閉じます。SDL のゲームパッド機能を終える前に呼びます。
@@ -45,7 +45,8 @@ namespace Tsukino::Input {
         //! 状態を読み直し、振動の残り時間を進めます。
         //! @param  [in] deltaTime 前フレームからの経過秒数。
         //! @param  [in] active    false のときは状態を読まず、中立の状態にして振動も止めます。
-        void Poll(float deltaTime, bool active);
+        //! @param  [in] canOpen   未接続のとき、新しいゲームパッドを開いてよいか。ほかのスロットが開いている物は開きません。
+        void Poll(float deltaTime, bool active, bool canOpen = true);
 
         //! 接続されているかを返します。
         //! @return 接続されていれば true。
