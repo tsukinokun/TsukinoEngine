@@ -786,6 +786,13 @@
                     "default": "1.0f"
                 },
                 {
+                    "jsonKey": "pixelSnap",
+                    "field": "pixelSnap",
+                    "cppType": "bool",
+                    "jsonShape": "true / false",
+                    "default": "true"
+                },
+                {
                     "jsonKey": "text",
                     "field": "text",
                     "cppType": "std::string",
@@ -864,6 +871,13 @@
                     "cppType": "bool",
                     "jsonShape": "true / false",
                     "default": "false"
+                },
+                {
+                    "jsonKey": "castShadow",
+                    "field": "castShadow",
+                    "cppType": "bool",
+                    "jsonShape": "true / false",
+                    "default": "true"
                 },
                 {
                     "jsonKey": "materials",

@@ -356,7 +356,7 @@ namespace Tsukino::BuiltIn::ECS {
             if(!hasSlice) {
                 if(maskShape.valid && !applyMask(maskShape, cmd.transform, materialData))
                     return;    // マスクが潰れていて形が無い
-                m_entries.push_back({sprite.sortOrder, cmd});
+                m_entries.push_back({sprite.sortOrder, static_cast<std::uint32_t>(m_entries.size()), cmd});
                 return;
             }
 
@@ -413,20 +413,24 @@ namespace Tsukino::BuiltIn::ECS {
                     piece.materialData                   = &pieceData;
                     if(maskShape.valid && !applyMask(maskShape, piece.transform, pieceData))
                         continue;    // マスクが潰れていて形が無い
-                    m_entries.push_back({sprite.sortOrder, piece});
+                    m_entries.push_back({sprite.sortOrder, static_cast<std::uint32_t>(m_entries.size()), piece});
                 }
             }
         });
 
         // sortOrderで昇順ソート
         // （stable_sortにはしない。DrawCommandが16バイト境界を要求するため、
-        //   一時バッファを使うstable_sortはaligned_storageの拡張アライメント検査に引っかかる）
+        //   一時バッファを使うstable_sortはaligned_storageの拡張アライメント検査に引っかかる。
+        //   代わりに積んだ順を第2のキーにする。無いと、どこかでスプライトの数が変わるたびに
+        //   同じsortOrderのもの同士の前後が入れ替わり、重なった所がちらつく）
         //
         // RendererがsortOrderで並べ替えるのはOverlayパスだけで、World空間スプライト
         // （SpriteSpace::World → RenderPass::Transparent）は積んだ順にそのまま実行される。
         // つまりここのソートはWorld空間スプライト同士の前後を決める唯一の手段であり、
         // Overlay側で二重になっても消してはならない
-        std::sort(m_entries.begin(), m_entries.end(), [](const SpriteEntry& a, const SpriteEntry& b) { return a.sortOrder < b.sortOrder; });
+        std::sort(m_entries.begin(), m_entries.end(), [](const SpriteEntry& a, const SpriteEntry& b) {
+            return (a.sortOrder != b.sortOrder) ? a.sortOrder < b.sortOrder : a.sequence < b.sequence;
+        });
         // ソート済みの順でpush
         for(auto& e : m_entries) {
             ctx->renderer->GetDrawQueue().Push(e.cmd);

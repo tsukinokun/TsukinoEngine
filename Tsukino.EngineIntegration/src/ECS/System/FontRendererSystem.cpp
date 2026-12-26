@@ -229,6 +229,12 @@ namespace Tsukino::BuiltIn::ECS {
             entry.outlineWidth    = font.outlineWidth * canvas.scale;
             entry.scale           = FitScale(finalScale, float(measured.x), maxWidth) * canvas.scale;    // 収める幅は UI の単位で計算してからピクセルにする
             entry.rotation        = rotation;
+            entry.pixelSnap       = font.pixelSnap;
+            // 動く文字は、Transform の拡大率（呼吸やホバーのゆれ）を除いた大きさで画像を作る。
+            // ゆれが画像の段の境目をまたぐと、またぐたびに字の太さやにじみが変わってちらつくため。
+            // 大きく拡大されているときは、ぼやけないよう描く大きさに合わせる
+            constexpr float kMaxSway = 1.25f;
+            entry.rasterScale        = (!font.pixelSnap && worldScale > 0.0f && worldScale < kMaxSway) ? entry.scale / worldScale : 0.0f;
             entry.sortOrder       = font.sortOrder;
             entry.hasClip         = hasClip;
             entry.clipRect        = clipRect;
@@ -310,8 +316,17 @@ namespace Tsukino::BuiltIn::ECS {
         for(std::uint32_t order = beginIndex; order < endIndex; ++order) {
             const DrawEntry& entry = m_drawEntries[m_drawOrder[order]];
 
-            entry.atlas->AppendStringSprites(
-                m_sprites, entry.text, entry.position, entry.color, entry.origin, entry.scale, entry.outlineColor, entry.outlineWidth, entry.rotation);
+            entry.atlas->AppendStringSprites(m_sprites,
+                                             entry.text,
+                                             entry.position,
+                                             entry.color,
+                                             entry.origin,
+                                             entry.scale,
+                                             entry.outlineColor,
+                                             entry.outlineWidth,
+                                             entry.rotation,
+                                             entry.pixelSnap,
+                                             entry.rasterScale);
         }
     }
 

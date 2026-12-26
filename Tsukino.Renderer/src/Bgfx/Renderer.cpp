@@ -306,7 +306,10 @@ namespace Tsukino::Renderer {
         // 速度の向きへ引き伸ばされて輪郭のない筋になる
         //--------------------------------------------------------------------
         m_bloomPass.Execute(motionBlurred);
-        m_tonemapPass->Execute(BgfxView::Tonemap, motionBlurred ? m_graphicsContext->GetPostProcessTexture() : m_graphicsContext->GetHdrTexture());
+        m_tonemapPass->Execute(BgfxView::Tonemap,
+                               motionBlurred ? m_graphicsContext->GetPostProcessTexture() : m_graphicsContext->GetHdrTexture(),
+                               m_graphicsContext->GetSceneWidth(),
+                               m_graphicsContext->GetSceneHeight());
 
         //--------------------------------------------------------------------
         // エフェクト（Overlay より前）。
@@ -462,6 +465,8 @@ namespace Tsukino::Renderer {
         m_skyPass.SetDrawAllowed(m_quality.drawSky);
         m_bloomPass.SetMipLimit(m_quality.bloomMipCount);
         m_motionBlurPass.SetAllowed(m_quality.motionBlur);
+        if(m_tonemapPass)
+            m_tonemapPass->SetAntiAliasing(m_quality.antiAliasing);
     }
 
     //------------------------------------------------------------

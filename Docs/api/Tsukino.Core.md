@@ -82,6 +82,7 @@
 | `bool IsFocused() const` | ウィンドウがフォアグラウンド（フォーカスされている）かを取得する関数 |
 | `void CenterCursor()` | OSカーソルをクライアント領域の中央へ移動する関数 |
 | `void RequestClose()` | ウィンドウを閉じるよう頼みます。 |
+| `bool OpenUrl(const std::string &url)` | 既定のブラウザでページを開きます。 |
 
 ### Tsukino::ECS::EntityRef
 
@@ -245,7 +246,7 @@
 - **Tsukino::Core::Testing::TestCase** — `Tsukino.Core/include/Tsukino/Core/Testing/UnitTest.hpp`
   - name, function
 - **Tsukino::Core::Window** — `Tsukino.Core/include/Tsukino/Core/Window.hpp`
-  - Window(), ~Window(), Window(), operator=(), Create(), ProcessMessages(), SetInputCallback(), SetResizeCallback(), SetFocusLostCallback(), SetLifecycleCallback(), GetSafeArea(), IsInBackground(), SetHitTestCallback(), GetSDLWindow(), GetNativeHandle(), GetWidth(), GetHeight(), SetTopmost(), IsTopmost(), SetUpdateMode(), SetClickThroughEnabled(), UpdateClickThroughFromHitTest(), EnqueueInput(), SetFullscreen(), SetCursorVisible(), IsFocused(), CenterCursor(), RequestClose()
+  - Window(), ~Window(), Window(), operator=(), Create(), ProcessMessages(), SetInputCallback(), SetResizeCallback(), SetFocusLostCallback(), SetLifecycleCallback(), GetSafeArea(), IsInBackground(), SetHitTestCallback(), GetSDLWindow(), GetNativeHandle(), GetWidth(), GetHeight(), SetTopmost(), IsTopmost(), SetUpdateMode(), SetClickThroughEnabled(), UpdateClickThroughFromHitTest(), EnqueueInput(), SetFullscreen(), SetCursorVisible(), IsFocused(), CenterCursor(), RequestClose(), OpenUrl()
 - **Tsukino::Core::Window::SafeArea** — `Tsukino.Core/include/Tsukino/Core/Window.hpp`
   - x, y, width, height
 - **Tsukino::ECS::EntityRef** — `Tsukino.Core/include/Tsukino/Core/ECS/EntityRef/EntityRef.hpp`
@@ -263,7 +264,7 @@
 - **Tsukino::ECS::ScopedConnection** — `Tsukino.Core/include/Tsukino/Core/ECS/Event/ScopedConnection.hpp`
   - ScopedConnection(), ScopedConnection(), ScopedConnection(), operator=(), ScopedConnection(), operator=(), ~ScopedConnection(), Disconnect(), IsConnected()
 - **Tsukino::IO::DataTable** — `Tsukino.Core/include/Tsukino/Core/IO/DataTable.hpp`
-  - Load(), LoadFromText(), IndexOf(), Find(), Rows(), Error()
+  - Load(), Append(), LoadFromText(), IndexOf(), Find(), Rows(), Error()
 - **Tsukino::IO::DataTableDetail::RowReader** — `Tsukino.Core/include/Tsukino/Core/IO/DataTable.hpp`
   - row, load()
 - **Tsukino::IO::FileSystem** — `Tsukino.Core/include/Tsukino/Core/IO/FileSystem.hpp`

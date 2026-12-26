@@ -201,6 +201,7 @@
 | `maxWidth` | `float` | number | `0.0f` |
 | `fontHandle` | `Tsukino::Asset::AssetRef` | "path/to/asset" | — |
 | `scale` | `float` | number | `1.0f` |
+| `pixelSnap` | `bool` | true / false | `true` |
 | `text` | `std::string` | string | — |
 
 ### ModelComponent
@@ -216,6 +217,7 @@
 | `visible` | `bool` | true / false | `true` |
 | `opacity` | `float` | number | `1.0f` |
 | `doubleSided` | `bool` | true / false | `false` |
+| `castShadow` | `bool` | true / false | `true` |
 | `materials` | `std::vector<Tsukino::Asset::AssetRef>` | ? | — |
 
 ### MotionBlurComponent

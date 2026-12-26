@@ -22,6 +22,7 @@ namespace Tsukino::BuiltIn::ECS {
                 cereal::make_nvp("visible", model.visible),
                 cereal::make_nvp("opacity", model.opacity),
                 cereal::make_nvp("doubleSided", model.doubleSided),
+                cereal::make_nvp("castShadow", model.castShadow),
                 cereal::make_nvp("materials", model.materials));
     }
 
@@ -34,6 +35,9 @@ namespace Tsukino::BuiltIn::ECS {
 
         // doubleSided は後から足した項目。古いPrefab JSONには無いので、無ければ既定値（片面）のまま
         Tsukino::IO::LoadOptional(archive, "doubleSided", model.doubleSided);
+
+        // castShadow も後から足した項目。無ければ影を落とす
+        Tsukino::IO::LoadOptional(archive, "castShadow", model.castShadow);
 
         // materials も後から足した項目（JSON ではマテリアルのパスの配列）。無ければ差し替え無し
         Tsukino::IO::LoadOptional(archive, "materials", model.materials);

@@ -127,7 +127,7 @@
 - **Tsukino::BuiltIn::ECS::FontRendererSystem** — `Tsukino.EngineIntegration/include/Tsukino/EngineIntegration/ECS/System/FontRendererSystem.hpp`
   - FontRendererSystem(), ~FontRendererSystem(), Update()
 - **Tsukino::BuiltIn::ECS::FontRendererSystem::DrawEntry** — `Tsukino.EngineIntegration/include/Tsukino/EngineIntegration/ECS/System/FontRendererSystem.hpp`
-  - atlas, text, position, origin, color, outlineColor, outlineWidth, scale, rotation, sortOrder, hasClip, clipRect
+  - atlas, text, position, origin, color, outlineColor, outlineWidth, scale, rotation, pixelSnap, rasterScale, sortOrder, hasClip, clipRect
 - **Tsukino::BuiltIn::ECS::HeightmapGenerationSystem** — `Tsukino.EngineIntegration/include/Tsukino/EngineIntegration/ECS/System/HeightmapGenerationSystem.hpp`
   - Update()
 - **Tsukino::BuiltIn::ECS::InteractionSystem** — `Tsukino.EngineIntegration/include/Tsukino/EngineIntegration/ECS/System/InteractionSystem.hpp`
@@ -159,7 +159,7 @@
 - **Tsukino::BuiltIn::ECS::SpriteRenderSystem** — `Tsukino.EngineIntegration/include/Tsukino/EngineIntegration/ECS/System/SpriteRendererSystem.hpp`
   - SpriteRenderSystem(), ~SpriteRenderSystem(), Update()
 - **Tsukino::BuiltIn::ECS::SpriteRenderSystem::SpriteEntry** — `Tsukino.EngineIntegration/include/Tsukino/EngineIntegration/ECS/System/SpriteRendererSystem.hpp`
-  - sortOrder, cmd
+  - sortOrder, sequence, cmd
 - **Tsukino::BuiltIn::ECS::TransformSystem** — `Tsukino.EngineIntegration/include/Tsukino/EngineIntegration/ECS/System/TransformSystem.hpp`
   - Update()
 - **Tsukino::BuiltIn::ECS::UIButtonSoundSystem** — `Tsukino.EngineIntegration/include/Tsukino/EngineIntegration/ECS/System/UIButtonSoundSystem.hpp`

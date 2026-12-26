@@ -29,6 +29,10 @@ namespace Tsukino::BuiltIn::ECS {
         // マントや髪など、片面ポリゴンを両側から見せたいモデルだけtrueにする
         bool doubleSided = false;
 
+        // 影を落とすか。体に付いた小さな飾りなど、すぐ下の面へ細かい影を落として
+        // ちらつきやすい部品だけ false にする（影を受けるほうは変わらない）
+        bool castShadow = true;
+
         // マテリアルの差し替え（Unity の MeshRenderer.sharedMaterials に当たる）。
         // 添字はモデルのマテリアルのスロット（メッシュの materialIndex）。有効なハンドルがあるスロットだけ
         // そのマテリアル（.tmat など）で描き、空・範囲外・無効のスロットはモデルのマテリアルのまま。

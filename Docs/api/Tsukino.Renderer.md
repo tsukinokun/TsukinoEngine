@@ -203,7 +203,7 @@
 - **Tsukino::Renderer::RenderQualityGovernorSettings** — `Tsukino.Renderer/include/Tsukino/Renderer/RenderQualityGovernor.hpp`
   - targetFrameSeconds, sustainSeconds, cooldownSeconds, smoothingSeconds, ignoreAboveSeconds
 - **Tsukino::Renderer::RenderQualitySettings** — `Tsukino.Renderer/include/Tsukino/Renderer/RenderQuality.hpp`
-  - renderScale, shadowMapSizeLimit, shadowCascadeCount, shadowSoftFilter, bloomMipCount, motionBlur, drawSky, textureMipSkip, kMinRenderScale
+  - renderScale, shadowMapSizeLimit, shadowCascadeCount, shadowSoftFilter, bloomMipCount, motionBlur, drawSky, antiAliasing, textureMipSkip, kMinRenderScale
 - **Tsukino::Renderer::RenderResources** — `Tsukino.Renderer/include/Tsukino/Renderer/RenderResources.hpp`
   - RenderResources(), ~RenderResources(), RenderResources(), operator=(), Initialize(), GetPipelineFactory(), GetPrimitiveMesh(), CreateMesh(), GetTexture(), UploadTexture(), GetWhiteTexture(), GetFlatNormalTexture(), CreateTexture(), UpdateTexture(), DestroyTexture(), CreateInstanceBuffer(), UpdateInstanceBuffer(), CreateUserConstantBuffer(), UpdateUserConstantBuffer(), DestroyBuffer(), GetGpu(), GetGpu()
 - **Tsukino::Renderer::RenderResources::Gpu** — `Tsukino.Renderer/internal/Tsukino/Renderer/Bgfx/RenderResourcesGpu.hpp`
@@ -241,7 +241,7 @@
 - **Tsukino::Renderer::TexelRect** — `Tsukino.Renderer/include/Tsukino/Renderer/DrawCommand.hpp`
   - left, top, right, bottom
 - **Tsukino::Renderer::TonemapPass** — `Tsukino.Renderer/src/Bgfx/TonemapPass.hpp`
-  - ~TonemapPass(), Initialize(), Execute()
+  - ~TonemapPass(), Initialize(), Execute(), SetAntiAliasing()
 - **Tsukino::Renderer::UniformBlock** — `Tsukino.Renderer/internal/Tsukino/Renderer/Bgfx/UniformBlock.hpp`
   - kVec4Count, UniformBlock(), UniformBlock(), operator=(), ~UniformBlock(), Create(), Destroy(), Set(), IsValid()
 

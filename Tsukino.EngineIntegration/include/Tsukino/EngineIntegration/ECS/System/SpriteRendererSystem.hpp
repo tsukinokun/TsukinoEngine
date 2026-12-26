@@ -65,6 +65,7 @@ namespace Tsukino::BuiltIn::ECS {
         //-------------------------------------------------------------
         struct SpriteEntry {
             int                            sortOrder = 0;
+            std::uint32_t                  sequence  = 0;    //!< 積んだ順。同じ sortOrder のもの同士の前後を毎フレーム同じにする
             Tsukino::Renderer::DrawCommand cmd;
         };
 

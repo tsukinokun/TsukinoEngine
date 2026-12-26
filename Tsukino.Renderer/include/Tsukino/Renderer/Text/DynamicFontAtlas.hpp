@@ -59,6 +59,9 @@ namespace Tsukino::Renderer {
         //! @param  outlineColor [in] 縁取りの色（outlineWidthが0より大きいときのみ使用）
         //! @param  outlineWidth [in] 縁取りの太さ（ピクセル単位、スケール適用後の値。0で無効）
         //! @param  rotation     [in] 回転（ラジアン。画面上で時計回りが正）。position を軸に文字列全体を回す
+        //! @param  pixelSnap    [in] 回転なしのとき、グリフを1つずつ整数ピクセルにそろえるか（動く文字では false にする）
+        //! @param  rasterScale  [in] グリフの画像を作る大きさを決める倍率（0 なら scale と同じ）。
+        //!                      大きさがゆれる文字では、ゆれの中心の値を渡すと、段の境目をまたいでも画像が切り替わらない
         //! @note   縁取りは本体より先に足すので、並べた順に描けば縁取りが本体の下に入る
         //------------------------------------------------------------
         void AppendStringSprites(std::vector<SpriteQuad>& outSprites,
@@ -69,7 +72,9 @@ namespace Tsukino::Renderer {
                                  float                    scale,
                                  hlslpp::float4           outlineColor = hlslpp::float4(0.0f, 0.0f, 0.0f, 0.0f),
                                  float                    outlineWidth = 0.0f,
-                                 float                    rotation     = 0.0f);
+                                 float                    rotation     = 0.0f,
+                                 bool                     pixelSnap    = true,
+                                 float                    rasterScale  = 0.0f);
 
         //------------------------------------------------------------
         //! @brief  文字列の描画サイズを取得する関数
@@ -136,6 +141,10 @@ namespace Tsukino::Renderer {
         // 余白が無いと隣のグリフのインクが真横に接し、バイリニアサンプリングが
         // それを拾って文字の左右端に縦棒状のゴミとして現れる
         static constexpr uint32_t kGlyphPadding = 1;
+
+        // グリフの矩形に含める、周りの透明なふちのピクセル数。
+        // ふちが無いと、半端な位置に描いたときインクが四角の端で硬く切れ、動かすと縁がちらつく
+        static constexpr int kGlyphBorder = 1;
 
         static constexpr int kMinRasterSize = 6;      // ラスタライズする大きさの下限（ピクセル）
         static constexpr int kMaxRasterSize = 256;    // ラスタライズする大きさの上限（ピクセル。これより大きく描くときは拡大する）

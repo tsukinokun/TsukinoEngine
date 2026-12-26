@@ -176,20 +176,23 @@ namespace Tsukino::Renderer {
         int         x0 = 0, y0 = 0, x1 = 0, y1 = 0;
         stbtt_GetGlyphBitmapBox(&m_font->info, metrics.glyphIndex, rasterScale, rasterScale, &x0, &y0, &x1, &y1);
 
-        const uint32_t width  = static_cast<uint32_t>(std::max(0, x1 - x0));
-        const uint32_t height = static_cast<uint32_t>(std::max(0, y1 - y0));
+        const uint32_t inkWidth  = static_cast<uint32_t>(std::max(0, x1 - x0));
+        const uint32_t inkHeight = static_cast<uint32_t>(std::max(0, y1 - y0));
 
         // インクの無いグリフ(全角スペース・結合文字等)は位置情報だけキャッシュする
-        if(width == 0 || height == 0) {
+        if(inkWidth == 0 || inkHeight == 0) {
             auto [it, _] = m_glyphCache.emplace(key, image);
             return it->second;
         }
 
+        // インクの周りに透明なふちを付けた大きさで持つ（kGlyphBorder の理由はヘッダ参照）
+        const uint32_t       width  = inkWidth + kGlyphBorder * 2;
+        const uint32_t       height = inkHeight + kGlyphBorder * 2;
         std::vector<uint8_t> coverage(static_cast<size_t>(width) * height);
         stbtt_MakeGlyphBitmap(&m_font->info,
-                              coverage.data(),
-                              static_cast<int>(width),
-                              static_cast<int>(height),
+                              coverage.data() + static_cast<size_t>(width) * kGlyphBorder + kGlyphBorder,
+                              static_cast<int>(inkWidth),
+                              static_cast<int>(inkHeight),
                               static_cast<int>(width),
                               rasterScale,
                               rasterScale,
@@ -218,8 +221,8 @@ namespace Tsukino::Renderer {
         image.hasInk    = true;
         image.page      = pageIndex;
         image.atlasRect = TexelRect{static_cast<i32>(atlasX), static_cast<i32>(atlasY), static_cast<i32>(atlasX + width), static_cast<i32>(atlasY + height)};
-        image.bearingX  = static_cast<float>(x0);
-        image.bearingY  = static_cast<float>(y0);
+        image.bearingX  = static_cast<float>(x0 - kGlyphBorder);
+        image.bearingY  = static_cast<float>(y0 - kGlyphBorder);
 
         auto [it, _] = m_glyphCache.emplace(key, image);
         return it->second;
@@ -273,7 +276,9 @@ namespace Tsukino::Renderer {
                                                float                    scale,
                                                hlslpp::float4           outlineColor,
                                                float                    outlineWidth,
-                                               float                    rotation) {
+                                               float                    rotation,
+                                               bool                     pixelSnap,
+                                               float                    rasterScale) {
         if(!m_font || scale <= 0.0f)
             return;
 
@@ -287,8 +292,8 @@ namespace Tsukino::Renderer {
         // 段との差だけを描画時の縮小率で埋める（段の理由はヘッダの kRasterSizeStep 参照）
         //------------------------------------------------------------
         const float drawSize    = m_pixelSize * scale;
-        const int   rasterSize  = ToRasterSize(drawSize);
-        const float rasterScale = drawSize / static_cast<float>(rasterSize);
+        const int   rasterSize  = ToRasterSize(rasterScale > 0.0f ? m_pixelSize * rasterScale : drawSize);
+        const float shrink      = drawSize / static_cast<float>(rasterSize);
 
         //------------------------------------------------------------
         // 1パス分のスプライト。offsetX/offsetYだけずらした位置に指定色で文字列を並べる
@@ -322,8 +327,8 @@ namespace Tsukino::Renderer {
                 if(!glyph.hasInk)
                     continue;    // 実体のないグリフ（半角/全角スペース等）
 
-                const float glyphX = startX + glyphPenX * scale + glyph.bearingX * rasterScale;
-                const float glyphY = startY + glyphPenY * scale + glyph.bearingY * rasterScale;
+                const float glyphX = startX + glyphPenX * scale + glyph.bearingX * shrink;
+                const float glyphY = startY + glyphPenY * scale + glyph.bearingY * shrink;
 
                 SpriteQuad& sprite = outSprites.emplace_back();
                 if(rotated) {
@@ -332,6 +337,9 @@ namespace Tsukino::Renderer {
                     const float dy = glyphY - position.y;
                     sprite.x       = position.x + dx * cosR - dy * sinR;
                     sprite.y       = position.y + dx * sinR + dy * cosR;
+                } else if(!pixelSnap) {
+                    sprite.x = glyphX;
+                    sprite.y = glyphY;
                 } else {
                     // グリフの左上を整数ピクセルにそろえる（半端な位置だとバイリニアサンプリングでにじむ）
                     sprite.x = std::round(glyphX);
@@ -345,8 +353,8 @@ namespace Tsukino::Renderer {
                 sprite.color[2] = passB;
                 sprite.color[3] = passA;
                 sprite.rotation = rotation;
-                sprite.scaleX   = rasterScale;
-                sprite.scaleY   = rasterScale;
+                sprite.scaleX   = shrink;
+                sprite.scaleY   = shrink;
             }
         };
 
