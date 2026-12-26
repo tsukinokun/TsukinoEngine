@@ -9,6 +9,9 @@ carve-out for `Tsukino.Renderer` described under **API stability** in the README
 
 ### Fixed
 
+- **Two gamepad slots could read the same gamepad.** After one was unplugged, its slot opened another one that was already in
+  use. A slot now opens only a gamepad no other slot has, and a newly connected one goes to the lowest free slot, so a gamepad
+  plugged back in returns to its slot.
 - **`SpriteComponent::uvRect` was ignored.** A sprite now shows only that part of its image (left, top, right, bottom), so
   frames can be kept in one image. The drawn size does not change; not combined with the 9-slice.
 - **Overlapping sprites with the same `sortOrder` could swap** whenever the number of sprites changed. They now keep the order
