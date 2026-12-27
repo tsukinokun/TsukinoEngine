@@ -89,11 +89,8 @@ Windows では premake の `build.bat` も使える（ゲームの ChronoSort �
 
 Visual Studio は「C++ CMake tools」入りの版を選ぶ（SDL3・bgfx・シェーダーはビルドの途中で CMake を呼ぶ）。
 探し方は `Tools/premake/find-msbuild.cmd`・`find-cmake.cmd` の1か所にあり、ゲームの `build.bat` も同じものを呼ぶ。
-CMake が見つからないと `find-cmake.cmd : error TSUKINO0001` で止まる。ゲームの `build.bat` は毎回 premake を通し、
-エンジンの `.build` も書き換えるので、ゲームのビルドの後にエンジン単体を `build.bat` でビルドするときは、先に
-`vendor\premake5.exe vs2022` を通し直す。
-
-ソースファイルを新規追加したときだけ premake の再生成が要る（`open.bat`）。
+CMake が見つからないと `find-cmake.cmd : error TSUKINO0001` で止まる。`build.bat` はゲーム・エンジンとも
+毎回 premake を通す（ゲームのビルドがエンジンの `.build` を書き換えるため。新しいソースファイルもこれで拾われる）。
 単体テストは `bin\Debug\Tsukino.Tests.exe`（`Tsukino.Tests/src`。終了コード 0 なら全部成功）。
 ドキュメント / マニフェスト生成は `generate-docs.bat`。
 

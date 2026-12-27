@@ -24,12 +24,17 @@ if not exist "%MSBUILD%" (
     exit /b 1
 )
 
-rem プロジェクトファイルが無ければ premake で生成する
-rem （ソースファイルを新規追加したときも premake5 vs2022 での再生成が要る）
-if not exist "%SLN%" (
-    "%ROOT%vendor\premake5.exe" vs2022 >nul
-    if errorlevel 1 exit /b 1
+rem Run premake every time. A game that includes this engine writes the same .vcxproj files
+rem with its own paths, so building the engine after the game would fail with the old ones.
+rem This also picks up new source files.
+pushd "%ROOT%"
+"%ROOT%vendor\premake5.exe" vs2022 >nul
+if errorlevel 1 (
+    popd
+    echo build.bat: premake failed. Run vendor\premake5.exe vs2022 to see why.
+    exit /b 1
 )
+popd
 
 rem NuGet の復元。premake が吐くのは旧形式の packages.config なので
 rem -t:restore だけでは復元されず -p:RestorePackagesConfig=true が要る

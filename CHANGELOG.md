@@ -11,6 +11,8 @@ carve-out for `Tsukino.Renderer` described under **API stability** in the README
 
 - **Builds printed "is not recognized" errors on a Japanese Windows.** `find-msbuild.cmd` had UTF-8 comments that cmd misread in
   code page 932. The comments are ASCII now; the search order is unchanged.
+- **`build.bat` failed after a game in the same tree was built.** Both write the same project files with different paths. It now runs
+  premake every time, which also picks up new source files.
 - **Clicks and key taps shorter than a frame were lost.** A key pressed and released between two `InputSystem::Update` calls never
   showed up in `IsKeyPressed` / `IsKeyReleased`. Both are now true for that frame (`IsKeyDown` stays false). Normal presses are unchanged.
 - **Two gamepad slots could read the same gamepad.** After one was unplugged, its slot opened another one that was already in
