@@ -523,7 +523,8 @@ namespace Tsukino::BuiltIn::ECS {
                         cmd.hasPrevFrame  = hasPrev;
                         if(hasPrev && isSkeletal)
                             cmd.prevBoneMatrices = motionVec->prevBones;
-                        cmd.pass = pass;
+                        cmd.pass        = pass;
+                        cmd.castsShadow = modelComp.castShadow;
 
                         // 遮り抜きの対象（OcclusionCutoutComponentを持ちenabledなもの）と、物全体の網点フェード
                         if(const auto* cutout = registry.try_get<OcclusionCutoutComponent>(entity)) {

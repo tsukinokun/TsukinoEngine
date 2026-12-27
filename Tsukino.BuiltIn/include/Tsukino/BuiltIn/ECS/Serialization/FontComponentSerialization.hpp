@@ -32,6 +32,7 @@ namespace Tsukino::BuiltIn::ECS {
                 cereal::make_nvp("maxWidth", font.maxWidth),
                 cereal::make_nvp("fontHandle", font.fontHandle),
                 cereal::make_nvp("scale", font.scale),
+                cereal::make_nvp("pixelSnap", font.pixelSnap),
                 cereal::make_nvp("text", font.text));
     }
 
@@ -42,11 +43,12 @@ namespace Tsukino::BuiltIn::ECS {
     void load(Archive& archive, FontComponent& font) {
         archive(font.color, font.origin, font.horizontalAlign, font.verticalAlign, font.outlineColor, font.outlineWidth, font.sortOrder);
 
-        // maxWidth・fontHandle・scale・text は後から足した項目。古いPrefab JSONには無いので、無ければ既定値のまま
-        // （maxWidth＝制限なし、fontHandle＝未設定で既定フォント、scale＝1、text＝空）
+        // maxWidth・fontHandle・scale・pixelSnap・text は後から足した項目。古いPrefab JSONには無いので、無ければ既定値のまま
+        // （maxWidth＝制限なし、fontHandle＝未設定で既定フォント、scale＝1、pixelSnap＝true、text＝空）
         Tsukino::IO::LoadOptional(archive, "maxWidth", font.maxWidth);
         Tsukino::IO::LoadOptional(archive, "fontHandle", font.fontHandle);
         Tsukino::IO::LoadOptional(archive, "scale", font.scale);
+        Tsukino::IO::LoadOptional(archive, "pixelSnap", font.pixelSnap);
         Tsukino::IO::LoadOptional(archive, "text", font.text);
     }
 

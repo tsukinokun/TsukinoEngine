@@ -18,6 +18,9 @@ carve-out for `Tsukino.Renderer` described under **API stability** in the README
   plugged back in returns to its slot.
 - **`SpriteComponent::uvRect` was ignored.** A sprite now shows only that part of its image (left, top, right, bottom), so
   frames can be kept in one image. The drawn size does not change; not combined with the 9-slice.
+- **Overlapping sprites with the same `sortOrder` could swap** whenever the number of sprites changed. They now keep the order
+  in which they were collected.
+- **Moving text had hard, crawling edges.** Glyphs now carry a transparent border.
 
 ### Added
 
@@ -29,7 +32,12 @@ carve-out for `Tsukino.Renderer` described under **API stability** in the README
 - **Mouse buttons from the whole PC.** `Window::SetGlobalMouseCallback` (off by default, Windows only) uses Raw Input, so unlike the
   `ClickThrough` hooks it does not watch the keyboard or delay other applications.
 - **GAMEDEV.md** explains desktop companions, textures rewritten at run time and reading a file's pixels.
-
+- **`ModelComponent::castShadow`** (on by default). Turn it off for small parts that would only cast noisy shadows on the
+  surface right below them.
+- **Anti-aliasing for the 3D scene.** `RenderQualitySettings::antiAliasing` (off by default) smooths edges with FXAA in the
+  tonemap pass. UI and text are drawn afterwards and stay sharp.
+- **`FontComponent::pixelSnap`** (on by default). Turn it off for text that floats or breathes, so that letters do not hop by
+  one pixel at different times.
 - **Closing the window from the game.** `Window::RequestClose()` makes the next `ProcessMessages` return false (a "Quit" button).
 - **Opening a web page.** `Window::OpenUrl(url)` opens the default browser (http and https only).
 - **`DataTable::Append`** adds the rows of another file, so a large table can be split.

@@ -62,6 +62,7 @@ namespace Tsukino::Renderer {
         u32   bloomMipCount      = 6;       //!< ブルームの縮小段の上限（0 でブルームを切る）
         bool  motionBlur         = true;    //!< モーションブラーを許すか
         bool  drawSky            = true;    //!< 空を毎フレーム描くか（false なら背景はクリアカラー。環境光のベイクは行う）
+        bool  antiAliasing       = false;   //!< 3D の輪郭のギザギザをならすか（FXAA。UI と文字には掛けない。既定は切＝従来の見た目）
         u32   textureMipSkip     = 0;       //!< 切り捨てるテクスチャの上位ミップの段数（読み込み時に効く）
 
         static constexpr float kMinRenderScale = 0.25f;    //!< renderScale の下限

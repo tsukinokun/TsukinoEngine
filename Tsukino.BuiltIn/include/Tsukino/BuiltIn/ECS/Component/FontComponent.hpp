@@ -62,6 +62,10 @@ namespace Tsukino::BuiltIn::ECS {
         // 文字の大きさの倍率。ワールドの拡大率に掛ける（UIRectComponent の四角はこれでは変わらない）
         float scale = 1.0f;
 
+        // 文字を1つずつ整数の画素にそろえるか（回転していないときだけ効く）。止まった文字はくっきりするが、
+        // ゆっくり動く・大きさが変わる文字では、文字ごとに別々のタイミングで1画素ずつ跳ねる。動かす文字は false にする
+        bool pixelSnap = true;
+
         // 描画順（小さいほど先に描かれる）。RenderPass::Overlayへ積まれる文字は
         // SpriteComponent::sortOrderと同じ1本の軸として比較されるため、
         // 画面固定UIの重なりはスプライトと文字の種類を問わずここの値だけで決まる

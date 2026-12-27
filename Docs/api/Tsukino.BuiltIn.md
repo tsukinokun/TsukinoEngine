@@ -65,7 +65,7 @@
 - **Tsukino::BuiltIn::ECS::FogComponent** — `Tsukino.BuiltIn/include/Tsukino/BuiltIn/ECS/Component/FogComponent.hpp`
   - enabled, color, density, startDistance, maxOpacity, heightFogEnabled, height, heightFalloff, heightDensity, sunColor, sunScatterPower, noiseEnabled, noiseScale, noiseIntensity, windDirection, windSpeed, useCustomDistanceOrigin, distanceOrigin
 - **Tsukino::BuiltIn::ECS::FontComponent** — `Tsukino.BuiltIn/include/Tsukino/BuiltIn/ECS/Component/FontComponent.hpp`
-  - text, fontHandle, color, origin, horizontalAlign, verticalAlign, outlineColor, outlineWidth, maxWidth, scale, sortOrder
+  - text, fontHandle, color, origin, horizontalAlign, verticalAlign, outlineColor, outlineWidth, maxWidth, scale, pixelSnap, sortOrder
 - **Tsukino::BuiltIn::ECS::ImpulseRequestComponent** — `Tsukino.BuiltIn/include/Tsukino/BuiltIn/ECS/Component/ImpulseRequestComponent.hpp`
   - impulse, angularImpulse
 - **Tsukino::BuiltIn::ECS::LifetimeComponent** — `Tsukino.BuiltIn/include/Tsukino/BuiltIn/ECS/Component/LifetimeComponent.hpp`
@@ -73,7 +73,7 @@
 - **Tsukino::BuiltIn::ECS::MaterialPropertyBlockComponent** — `Tsukino.BuiltIn/include/Tsukino/BuiltIn/ECS/Component/MaterialPropertyBlockComponent.hpp`
   - baseColor, emissive, metallic, roughness, shadingModel, toonThreshold, toonSmoothness, toonShadeColor, toonSpecularSize
 - **Tsukino::BuiltIn::ECS::ModelComponent** — `Tsukino.BuiltIn/include/Tsukino/BuiltIn/ECS/Component/ModelComponent.hpp`
-  - modelHandle, visible, opacity, doubleSided, materials
+  - modelHandle, visible, opacity, doubleSided, castShadow, materials
 - **Tsukino::BuiltIn::ECS::MotionBlurComponent** — `Tsukino.BuiltIn/include/Tsukino/BuiltIn/ECS/Component/MotionBlurComponent.hpp`
   - enabled, strength, maxBlurRadius, sampleCount, targetFps
 - **Tsukino::BuiltIn::ECS::MotionVectorComponent** — `Tsukino.BuiltIn/include/Tsukino/BuiltIn/ECS/Component/MotionVectorComponent.hpp`
