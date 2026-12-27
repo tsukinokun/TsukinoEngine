@@ -29,6 +29,8 @@ carve-out for `Tsukino.Renderer` described under **API stability** in the README
 - **Sprites can draw textures made at run time.** `SpriteComponent::texture` takes a handle from `RenderResources::CreateTexture` and is
   drawn instead of `textureHandle`; hit tests, masks and scroll bars use its size too (`RenderResources::TryGetTextureSize`).
 - **Crisp pixel art.** `SpriteComponent::sampling = SpriteSampling::Point` (default `Linear`, as before; optional in Prefab JSON).
+- **Reading an image's pixels on the CPU.** `Asset::LoadImagePixels` and `Asset::ResizeImagePixels` (`Asset/Texture/ImageFile.hpp`). Before,
+  a game had to load a texture asset with a special import rule and copy its pixels before the first draw.
 - **Windows for desktop companions.** `Window::GetBounds` / `SetBounds`, `GetWorkArea`, `GetDisplayScale`,
   `GetCursorScreenPosition` and `SetTaskbarVisible`.
 - **Mouse buttons from the whole PC.** `Window::SetGlobalMouseCallback` (off by default, Windows only) uses Raw Input, so unlike the

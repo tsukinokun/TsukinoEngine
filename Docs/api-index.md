@@ -256,6 +256,7 @@
 - `Tsukino::Asset::IAsset` — `Tsukino.Engine/include/Tsukino/Engine/Asset/IAsset.hpp`
 - `Tsukino::Asset::IAssetImporter` — `Tsukino.Engine/include/Tsukino/Engine/Asset/IAssetImporter.hpp`
 - `Tsukino::Asset::IAssetLoader` — `Tsukino.Engine/include/Tsukino/Engine/Asset/IAssetLoader.hpp`
+- `Tsukino::Asset::ImagePixels` — `Tsukino.Engine/include/Tsukino/Engine/Asset/Texture/ImageFile.hpp`
 - `Tsukino::Asset::MaterialAsset` — `Tsukino.Engine/include/Tsukino/Engine/Asset/Material/MaterialAsset.hpp`
 - `Tsukino::Asset::MaterialImporter` — `Tsukino.Engine/include/Tsukino/Engine/Asset/Material/MaterialImporter.hpp`
 - `Tsukino::Asset::MaterialLoader` — `Tsukino.Engine/include/Tsukino/Engine/Asset/Material/MaterialLoader.hpp`
@@ -290,6 +291,7 @@
 - `Tsukino::Asset::AssetMap`（型の別名）— `Tsukino.Engine/include/Tsukino/Engine/Asset/AssetMap.hpp`
 - `Tsukino::Asset::` の関数 ResolveAssetRefPath(), load_minimal(), save_minimal() — `Tsukino.Engine/include/Tsukino/Engine/Asset/AssetRef.hpp`
 - `Tsukino::Asset::` の関数 BuildMaterialAsset() — `Tsukino.Engine/include/Tsukino/Engine/Asset/Material/MaterialAssetBuilder.hpp`
+- `Tsukino::Asset::` の関数 LoadImagePixels(), ResizeImagePixels() — `Tsukino.Engine/include/Tsukino/Engine/Asset/Texture/ImageFile.hpp`
 
 ## Tsukino.EngineIntegration — [`api/Tsukino.EngineIntegration.md`](api/Tsukino.EngineIntegration.md)
 

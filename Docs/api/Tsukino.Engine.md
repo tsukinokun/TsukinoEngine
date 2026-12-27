@@ -171,6 +171,8 @@
   - ~IAssetImporter(), Import(), CollectDependencies(), IsCacheOutdated()
 - **Tsukino::Asset::IAssetLoader** — `Tsukino.Engine/include/Tsukino/Engine/Asset/IAssetLoader.hpp`
   - ~IAssetLoader(), CanLoad(), Load()
+- **Tsukino::Asset::ImagePixels** — `Tsukino.Engine/include/Tsukino/Engine/Asset/Texture/ImageFile.hpp`
+  - width, height, pixels
 - **Tsukino::Asset::MaterialAsset** — `Tsukino.Engine/include/Tsukino/Engine/Asset/Material/MaterialAsset.hpp`
   - data, albedoHandle, normalHandle, metallicRoughnessHandle, emissiveHandle, aoHandle, vertexShaderHandle, pixelShaderHandle, GetType()
 - **Tsukino::Asset::MaterialImporter** — `Tsukino.Engine/include/Tsukino/Engine/Asset/Material/MaterialImporter.hpp`
@@ -268,3 +270,10 @@
 | シグネチャ | 説明 |
 |---|---|
 | `Tsukino::Core::Ref< MaterialAsset > BuildMaterialAsset(AssetManager &assetManager, const Tsukino::GraphicsCommon::MaterialData &data)` | マテリアルデータからマテリアルアセットを組み立てます。 |
+
+### Tsukino::Asset — `Tsukino.Engine/include/Tsukino/Engine/Asset/Texture/ImageFile.hpp`
+
+| シグネチャ | 説明 |
+|---|---|
+| `bool LoadImagePixels(const Tsukino::Core::Path &path, ImagePixels &out)` | 画像ファイルの画素を読みます。 |
+| `ImagePixels ResizeImagePixels(const ImagePixels &source, u32 x, u32 y, u32 width, u32 height, u32 newWidth, u32 newHeight)` | 画像の一部を切り出して、大きさを変えます。 |

@@ -195,8 +195,9 @@ resources.DestroyTexture(canvas);                  // yours to free
 ```
 
 - Use `RGBA8_sRGB` for ordinary image bytes. Only textures from `CreateTexture` can be updated; ones loaded from files cannot.
-- To read a file's pixels on the CPU: `assetManager->SetTextureImportRule("Assets/Paintings", {})` (no compression, no mips) before the first
-  load, then copy `TextureAsset::pixels` right after `LoadAsset`. Drawing the asset frees them (`pixels` becomes empty).
+- To read a file's pixels on the CPU: `Tsukino::Asset::LoadImagePixels("Assets/a.jpg", image)` in
+  `<Tsukino/Engine/Asset/Texture/ImageFile.hpp>` (RGBA8, sRGB). `ResizeImagePixels` crops and shrinks with area averaging. Both skip the asset cache;
+  pass the result to `CreateTexture`. To only show a file, use `LoadAsset` instead.
 - To remove UI at once from `OnUpdate` before `m_scene.Update` (outside systems), `registry.DestroyEntity(e)` is allowed;
   `scene.DestroyEntity` leaves it on screen for one more frame.
 
