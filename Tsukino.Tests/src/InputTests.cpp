@@ -74,3 +74,29 @@ TEST(GamepadsKeepTheirSlots) {
     SDL_DetachVirtualJoystick(again);
     SDL_DetachVirtualJoystick(second);
 }
+
+// 1フレームの間に押して離しても、押した瞬間と離した瞬間が1回ずつ読めること
+TEST(ShortTapsAreNotLost) {
+    using Tsukino::Input::KeyCode;
+    InputSystem input;
+    input.SetKeyState(KeyCode::LButton, true);
+    input.SetKeyState(KeyCode::LButton, false);
+    CHECK(input.IsKeyPressed(KeyCode::LButton));
+    CHECK(input.IsKeyReleased(KeyCode::LButton));
+    CHECK(input.AnyKeyPressed());
+    CHECK(!input.IsKeyDown(KeyCode::LButton));
+    input.Update();
+    CHECK(!input.IsKeyPressed(KeyCode::LButton));
+    CHECK(!input.IsKeyReleased(KeyCode::LButton));
+
+    // 2フレームにまたがる普通のクリックは、今まで通り
+    input.SetKeyState(KeyCode::LButton, true);
+    CHECK(input.IsKeyPressed(KeyCode::LButton));
+    CHECK(!input.IsKeyReleased(KeyCode::LButton));
+    input.Update();
+    CHECK(!input.IsKeyPressed(KeyCode::LButton));
+    CHECK(input.IsKeyDown(KeyCode::LButton));
+    input.SetKeyState(KeyCode::LButton, false);
+    CHECK(!input.IsKeyPressed(KeyCode::LButton));
+    CHECK(input.IsKeyReleased(KeyCode::LButton));
+}

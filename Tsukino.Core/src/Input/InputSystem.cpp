@@ -23,6 +23,7 @@ namespace Tsukino::Input {
         // 配列を初期化
         m_currentKeys.fill(false);
         m_previousKeys.fill(false);
+        m_tappedKeys.fill(false);
 
         // ゲームパッドへスロット番号を割り振る
         for(u32 i = 0; i < kMaxGamepads; ++i) m_gamepads[i] = Gamepad(i);
@@ -47,6 +48,7 @@ namespace Tsukino::Input {
         // 現在の状態を「前フレームの状態」として保存する
         // これにより IsKeyPressed (前:false, 今:true) の判定が可能になる
         std::copy(m_currentKeys.begin(), m_currentKeys.end(), m_previousKeys.begin());
+        m_tappedKeys.fill(false);
 
         // マウスの座標も更新
         m_prevMouseX = m_mouseX;
@@ -80,8 +82,8 @@ namespace Tsukino::Input {
         if(index >= m_currentKeys.size())
             return false;
 
-        // 前フレームで押されておらず、かつ今フレームで押されている場合のみ true
-        return !m_previousKeys[index] && m_currentKeys[index];
+        // 前フレームで押されておらず、今フレームで押されている（もう離されていてもよい）場合のみ true
+        return !m_previousKeys[index] && (m_currentKeys[index] || m_tappedKeys[index]);
     }
 
     //--------------------------------------------------------------
@@ -92,8 +94,8 @@ namespace Tsukino::Input {
         if(index >= m_currentKeys.size())
             return false;
 
-        // 前フレームで押されており、かつ今フレームで離されている場合のみ true
-        return m_previousKeys[index] && !m_currentKeys[index];
+        // 前フレームか今フレームの途中で押されており、今は離されている場合のみ true
+        return (m_previousKeys[index] || m_tappedKeys[index]) && !m_currentKeys[index];
     }
 
     //--------------------------------------------------------------
@@ -102,7 +104,7 @@ namespace Tsukino::Input {
     bool InputSystem::AnyKeyPressed() const {
         for(size_t i = 0; i < m_currentKeys.size(); ++i) {
             // 「前フレームで押されておらず、今フレームで押されている」キーが一つでもあれば true
-            if(!m_previousKeys[i] && m_currentKeys[i]) {
+            if(!m_previousKeys[i] && (m_currentKeys[i] || m_tappedKeys[i])) {
                 return true;
             }
         }
@@ -135,6 +137,10 @@ namespace Tsukino::Input {
     void InputSystem::SetKeyState(KeyCode code, bool isDown) {
         size_t index = static_cast<size_t>(code);
         if(index < m_currentKeys.size()) {
+            // 同じフレームのうちに離されると m_currentKeys には跡が残らないので、別に覚えておく
+            if(!isDown && m_currentKeys[index] && !m_previousKeys[index]) {
+                m_tappedKeys[index] = true;
+            }
             m_currentKeys[index] = isDown;
         }
     }
@@ -189,6 +195,7 @@ namespace Tsukino::Input {
         // IsKeyReleased() が「押していないキーを離した」と誤検知する。
         m_currentKeys.fill(false);
         m_previousKeys.fill(false);
+        m_tappedKeys.fill(false);
 
         m_wheelDelta = 0.0f;
 

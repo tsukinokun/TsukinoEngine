@@ -279,6 +279,7 @@ namespace Tsukino::Input {
         // Win32の仮想キーコードは256個以内に収まる
         std::array<bool, 256> m_currentKeys;     //!< 現フレームの状態
         std::array<bool, 256> m_previousKeys;    //!< 前フレームの状態
+        std::array<bool, 256> m_tappedKeys;      //!< 1フレームの間に押して離されたか（短いタップを取りこぼさないため）
 
         i32 m_mouseX = 0, m_mouseY = 0;            //!< 現在のマウス座標
         i32 m_prevMouseX = 0, m_prevMouseY = 0;    //!< 前フレームのマウス座標
