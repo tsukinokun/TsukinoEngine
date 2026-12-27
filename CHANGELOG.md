@@ -10,7 +10,7 @@ carve-out for `Tsukino.Renderer` described under **API stability** in the README
 ### Fixed
 
 - **Builds printed "is not recognized" errors on a Japanese Windows.** `find-msbuild.cmd` had UTF-8 comments that cmd misread in
-  code page 932. The comments are ASCII now; the search order is unchanged.
+  code page 932. The comments are ASCII now; the search order is unchanged. The same goes for `build.bat`.
 - **`build.bat` failed after a game in the same tree was built.** Both write the same project files with different paths. It now runs
   premake every time, which also picks up new source files.
 - **Clicks and key taps shorter than a frame were lost.** A key pressed and released between two `InputSystem::Update` calls never

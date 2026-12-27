@@ -1,12 +1,13 @@
 @echo off
 rem ---------------------------------------------------------------------------
-rem TsukinoEngine 単体（Sandbox 込み）のビルド。
-rem   build.bat            … Debug をビルド
-rem   build.bat Release    … Release をビルド
+rem Builds TsukinoEngine by itself (with Sandbox).
+rem   build.bat            ... Debug
+rem   build.bat Release    ... Release
 rem
-rem 成功時の出力は 0 行、失敗時はエラー行だけになる。
-rem MSBuild を直接叩かないこと（静音フラグを忘れると数千行出る）。
-rem ゲーム側リポジトリから使う場合は、そちら側の build.bat を使うこと。
+rem Prints nothing on success, only error lines on failure.
+rem Do not call MSBuild directly (without the quiet flags it prints thousands of lines).
+rem From a game repository, use the game's own build.bat instead.
+rem Keep this file ASCII: cmd reads UTF-8 Japanese comments as commands on code page 932.
 rem ---------------------------------------------------------------------------
 setlocal
 
@@ -16,7 +17,7 @@ if "%CONFIG%"=="" set "CONFIG=Debug"
 set "ROOT=%~dp0"
 set "SLN=%ROOT%.build\TsukinoEngine.sln"
 
-rem MSBuild の場所を解決する（探し方と理由は Tools\premake\find-msbuild.cmd。ゲームの build.bat も同じものを呼ぶ）
+rem Find MSBuild (see Tools\premake\find-msbuild.cmd, which the build.bat of a game calls too)
 call "%ROOT%Tools\premake\find-msbuild.cmd"
 
 if not exist "%MSBUILD%" (
@@ -36,8 +37,8 @@ if errorlevel 1 (
 )
 popd
 
-rem NuGet の復元。premake が吐くのは旧形式の packages.config なので
-rem -t:restore だけでは復元されず -p:RestorePackagesConfig=true が要る
+rem Restore NuGet packages. premake writes the old packages.config format,
+rem so -t:restore alone does nothing without -p:RestorePackagesConfig=true
 if not exist "%ROOT%packages" (
     "%MSBUILD%" "%SLN%" -t:restore -p:RestorePackagesConfig=true -p:Configuration=%CONFIG% -p:Platform=x64 -nologo -v:q -clp:"ErrorsOnly;NoSummary"
     if errorlevel 1 exit /b 1
