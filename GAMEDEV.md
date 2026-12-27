@@ -30,6 +30,9 @@ int main(int, char*[]) {
 }
 ```
 
+In Release, assets are found next to the exe, but `DataTable`, `JsonFile` and `FileSystem` read relative paths from the working directory, which
+differs when started from a shortcut. Put `std::filesystem::current_path(Tsukino::IO::FileSystem::GetAssetRootPath().ToStdPath());` first in `main`.
+
 Check a run without a person: add a `--frames=N` argument that breaks the loop, then read the log; screenshots with
 `Tools/Diagnostics/capture-window.ps1 -Exe <exe> -Cwd <game root> -Out Logs/shot.png [-Arg "..."] [-Wait 10]`.
 
@@ -175,6 +178,49 @@ Entity CreateUIText(Scene&, const std::string& text, const float2& topLeft, cons
   its image. To draw only inside the image's shape, set `SpriteComponent::maskSource = button` on the glow sprite (screen
   space only; the mask's whole image is used, its 9-slice / fill / uvRect are ignored). It also hides everything outside the
   button, so no `UIClipComponent` is needed.
+
+### Pixel art and textures rewritten at run time
+
+```cpp
+#include <Tsukino/Renderer/Renderer.hpp>          // RenderResources comes from here
+#include <Tsukino/Renderer/RenderResources.hpp>
+using Tsukino::GraphicsCommon::TextureFormat;
+auto& resources = GetEngineContext(m_scene).renderer->GetResources();
+Tsukino::Renderer::TextureHandle canvas = resources.CreateTexture(64, 48, TextureFormat::RGBA8_sRGB, pixels.data(), 64 * 4);
+auto& sprite    = registry.GetComponent<SpriteComponent>(CreateUIPanel(m_scene, {0, 0}, {256, 192}, {1, 1, 1, 1}));
+sprite.texture  = canvas;                          // used instead of textureHandle
+sprite.sampling = SpriteSampling::Point;           // keeps pixels square when enlarged (default Linear blurs)
+resources.UpdateTexture(canvas, x, y, 1, 1, rgba, 4);   // any rectangle, any time; the sprite needs no change
+resources.DestroyTexture(canvas);                  // yours to free
+```
+
+- Use `RGBA8_sRGB` for ordinary image bytes. Only textures from `CreateTexture` can be updated; ones loaded from files cannot.
+- To read a file's pixels on the CPU: `assetManager->SetTextureImportRule("Assets/Paintings", {})` (no compression, no mips) before the first
+  load, then copy `TextureAsset::pixels` right after `LoadAsset`. Drawing the asset frees them (`pixels` becomes empty).
+- To remove UI at once from `OnUpdate` before `m_scene.Update` (outside systems), `registry.DestroyEntity(e)` is allowed;
+  `scene.DestroyEntity` leaves it on screen for one more frame.
+
+## Desktop companion (small window that stays on the desktop)
+
+```cpp
+engine.Initialize(300, 240, "Pet", Tsukino::Core::Window::WindowStyle::Popup);   // no border
+window.SetTopmost(true);
+window.SetTaskbarVisible(false);                   // no taskbar button (Windows); call before the first Render
+window.SetGlobalMouseCallback([&](Tsukino::Input::KeyCode button, bool pressed) { /* clicks anywhere on the PC */ });
+```
+
+- `Window::GetBounds` / `SetBounds` (screen coordinates), `GetWorkArea()` / `GetWorkArea(bounds)` (the screen minus the taskbar; clamp a saved
+  position with the second one), `GetCursorScreenPosition`, `GetDisplayScale` (1.5 at 150%: multiply sizes by it, windows are in pixels).
+- Dragging a borderless window: on press remember the cursor and `GetBounds()`, then `SetBounds` by the cursor's movement.
+- After `SetBounds` changes the size, call `api.ProcessMessages()` once before `Update` / `Render`, or that frame is stretched.
+- Save power: call `api.Update` + `api.Render` only when something changed, and sleep about 30 ms per loop. **Skip both or neither**
+  (`Update` queues the draw commands that `Render` consumes). **Draw 3 frames after each change**: a rendered frame reaches the screen
+  only when the next one starts, and a resize takes one more. In skipped loops call `inputSystem->Update()` so key presses do not repeat.
+- `SetGlobalMouseCallback` runs inside `ProcessMessages`, reports buttons only (no position, no keyboard) and does not slow other apps.
+  Clicks on windows running as administrator may not arrive. Pass `nullptr` to stop.
+- The first click on an unfocused window is swallowed unless `SDL_SetHint(SDL_HINT_MOUSE_FOCUS_CLICKTHROUGH, "1")` is set before `Initialize`.
+- `WindowStyle::ClickThrough` installs global mouse **and keyboard** hooks; a plain rectangular companion does not need it.
+  Its background is **not see-through** at present: the final tonemap pass writes alpha 1, so a cleared area shows black.
 
 ## Custom shader
 

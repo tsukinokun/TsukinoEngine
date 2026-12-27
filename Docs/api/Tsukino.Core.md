@@ -64,6 +64,13 @@
 | `void SetResizeCallback(ResizeCallback callback)` |  |
 | `void SetFocusLostCallback(FocusLostCallback callback)` |  |
 | `void SetLifecycleCallback(LifecycleCallback callback)` |  |
+| `ScreenRect GetBounds() const` | ウィンドウの位置と大きさを取得します。 |
+| `void SetBounds(const ScreenRect &bounds)` | ウィンドウの位置と大きさを変えます。 |
+| `ScreenRect GetWorkArea() const` | ウィンドウのある画面の、隠れない四角を取得します。 |
+| `ScreenRect GetWorkArea(const ScreenRect &bounds) const` | 渡した四角が重なる画面の、隠れない四角を取得します。 |
+| `float GetDisplayScale() const` | OS の拡大率を取得します。 |
+| `void SetTaskbarVisible(bool visible)` | タスクバーと Alt+Tab に出すかを切り替えます。 |
+| `bool SetGlobalMouseCallback(GlobalMouseCallback callback)` | PC 全体のマウスボタンの通知を受け取ります。 |
 | `SafeArea GetSafeArea() const` | UI を置いてよい四角を取得する関数 |
 | `bool IsInBackground() const` |  |
 | `void SetHitTestCallback(HitTestCallback callback)` |  |
@@ -82,6 +89,7 @@
 | `bool IsFocused() const` | ウィンドウがフォアグラウンド（フォーカスされている）かを取得する関数 |
 | `void CenterCursor()` | OSカーソルをクライアント領域の中央へ移動する関数 |
 | `void RequestClose()` | ウィンドウを閉じるよう頼みます。 |
+| `void GetCursorScreenPosition(int *x, int *y)` | カーソルの位置を取得します。 |
 | `bool OpenUrl(const std::string &url)` | 既定のブラウザでページを開きます。 |
 
 ### Tsukino::ECS::EntityRef
@@ -246,8 +254,10 @@
 - **Tsukino::Core::Testing::TestCase** — `Tsukino.Core/include/Tsukino/Core/Testing/UnitTest.hpp`
   - name, function
 - **Tsukino::Core::Window** — `Tsukino.Core/include/Tsukino/Core/Window.hpp`
-  - Window(), ~Window(), Window(), operator=(), Create(), ProcessMessages(), SetInputCallback(), SetResizeCallback(), SetFocusLostCallback(), SetLifecycleCallback(), GetSafeArea(), IsInBackground(), SetHitTestCallback(), GetSDLWindow(), GetNativeHandle(), GetWidth(), GetHeight(), SetTopmost(), IsTopmost(), SetUpdateMode(), SetClickThroughEnabled(), UpdateClickThroughFromHitTest(), EnqueueInput(), SetFullscreen(), SetCursorVisible(), IsFocused(), CenterCursor(), RequestClose(), OpenUrl()
+  - Window(), ~Window(), Window(), operator=(), Create(), ProcessMessages(), SetInputCallback(), SetResizeCallback(), SetFocusLostCallback(), SetLifecycleCallback(), GetBounds(), SetBounds(), GetWorkArea(), GetWorkArea(), GetDisplayScale(), SetTaskbarVisible(), SetGlobalMouseCallback(), GetSafeArea(), IsInBackground(), SetHitTestCallback(), GetSDLWindow(), GetNativeHandle(), GetWidth(), GetHeight(), SetTopmost(), IsTopmost(), SetUpdateMode(), SetClickThroughEnabled(), UpdateClickThroughFromHitTest(), EnqueueInput(), SetFullscreen(), SetCursorVisible(), IsFocused(), CenterCursor(), RequestClose(), GetCursorScreenPosition(), OpenUrl()
 - **Tsukino::Core::Window::SafeArea** — `Tsukino.Core/include/Tsukino/Core/Window.hpp`
+  - x, y, width, height
+- **Tsukino::Core::Window::ScreenRect** — `Tsukino.Core/include/Tsukino/Core/Window.hpp`
   - x, y, width, height
 - **Tsukino::ECS::EntityRef** — `Tsukino.Core/include/Tsukino/Core/ECS/EntityRef/EntityRef.hpp`
   - entity, localName, EntityRef(), EntityRef(), operator=(), operator=(), operator Entity(), operator==(), operator!=(), operator==(), operator!=()

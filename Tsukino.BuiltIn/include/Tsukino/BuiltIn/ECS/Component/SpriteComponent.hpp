@@ -6,6 +6,7 @@
 #pragma once
 #include <Tsukino/Core/ECS/Entity/Entity.hpp>
 #include <Tsukino/Engine/Asset/AssetRef.hpp>
+#include <Tsukino/Renderer/GpuHandles.hpp>
 
 #include <entt/entt.hpp>
 #include <hlsl++.h>
@@ -54,12 +55,28 @@ namespace Tsukino::BuiltIn::ECS {
     };
 
     //-------------------------------------------------------------
+    //! @enum   SpriteSampling
+    //! @brief  画像を拡大・縮小して描くときの、画素の間の埋め方
+    //-------------------------------------------------------------
+    enum class SpriteSampling {
+        Linear = 0,    // なめらかに補間する（既定）
+        Point,         // 補間しない。ドット絵の画素を四角いまま見せる
+    };
+
+    //-------------------------------------------------------------
     //! @struct SpriteComponent
     //! @brief  スプライト（2D画像）描画に必要な情報を管理するコンポーネント
     //-------------------------------------------------------------
     struct SpriteComponent {
         // テクスチャのハンドル
         Tsukino::Asset::AssetRef textureHandle;
+
+        // 実行中に作った・書き換えるテクスチャ（RenderResources::CreateTexture / UpdateTexture）。
+        // 有効なら textureHandle の代わりにこれを描く。作った側が破棄すること。Prefab JSON には書けない
+        Tsukino::Renderer::TextureHandle texture;
+
+        // 画素の間の埋め方（既定はなめらか。ドット絵は Point）
+        SpriteSampling sampling = SpriteSampling::Linear;
 
         // 合成方法（既定はAlpha）
         SpriteBlendMode blendMode = SpriteBlendMode::Alpha;

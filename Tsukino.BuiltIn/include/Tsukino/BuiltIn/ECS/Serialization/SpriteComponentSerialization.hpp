@@ -31,7 +31,8 @@ namespace Tsukino::BuiltIn::ECS {
                 cereal::make_nvp("fillReverse", sprite.fillReverse),
                 cereal::make_nvp("sliceBorder", sprite.sliceBorder),
                 cereal::make_nvp("sliceScale", sprite.sliceScale),
-                cereal::make_nvp("raycastTarget", sprite.raycastTarget));
+                cereal::make_nvp("raycastTarget", sprite.raycastTarget),
+                cereal::make_nvp("sampling", sprite.sampling));
     }
 
     //--------------------------------------------------------------
@@ -41,7 +42,7 @@ namespace Tsukino::BuiltIn::ECS {
     void load(Archive& archive, SpriteComponent& sprite) {
         archive(sprite.textureHandle, sprite.blendMode, sprite.space, sprite.tintColor, sprite.uvRect, sprite.sortOrder);
 
-        // fill*・slice*・raycastTarget は後から足した項目。古いPrefab JSONには無いので、無ければ既定値（画像全体を描く・当たりを受ける）のまま
+        // fill*・slice*・raycastTarget・sampling は後から足した項目。古いPrefab JSONには無いので、無ければ既定値（画像全体を描く・当たりを受ける）のまま
         Tsukino::IO::LoadOptional(archive, "fillMode", sprite.fillMode);
         Tsukino::IO::LoadOptional(archive, "fillAmount", sprite.fillAmount);
         Tsukino::IO::LoadOptional(archive, "fillStartAngle", sprite.fillStartAngle);
@@ -50,6 +51,7 @@ namespace Tsukino::BuiltIn::ECS {
         Tsukino::IO::LoadOptional(archive, "sliceBorder", sprite.sliceBorder);
         Tsukino::IO::LoadOptional(archive, "sliceScale", sprite.sliceScale);
         Tsukino::IO::LoadOptional(archive, "raycastTarget", sprite.raycastTarget);
+        Tsukino::IO::LoadOptional(archive, "sampling", sprite.sampling);
     }
 
 }    // namespace Tsukino::BuiltIn::ECS

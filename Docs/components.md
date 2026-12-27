@@ -358,6 +358,7 @@
 | `sliceBorder` | `hlslpp::float4` | { "x", "y", "z", "w" } | `hlslpp::float4(0.0f, 0.0f, 0.0f, 0.0f)` |
 | `sliceScale` | `float` | number | `1.0f` |
 | `raycastTarget` | `bool` | true / false | `true` |
+| `sampling` | `SpriteSampling` | number（enum の整数値） | `SpriteSampling::Linear` |
 
 ### TerrainGenerationRequestComponent
 

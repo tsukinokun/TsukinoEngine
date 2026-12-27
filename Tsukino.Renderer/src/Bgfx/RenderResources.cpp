@@ -754,6 +754,18 @@ namespace Tsukino::Renderer {
     }
 
     //------------------------------------------------------------------------
+    //! テクスチャの大きさを取得します。
+    //------------------------------------------------------------------------
+    bool RenderResources::TryGetTextureSize(TextureHandle texture, u32& width, u32& height) const {
+        const Gpu::TextureEntry* entry = m_gpu->FindTexture(texture);
+        if(!entry)
+            return false;
+        width  = entry->width;
+        height = entry->height;
+        return true;
+    }
+
+    //------------------------------------------------------------------------
     //! テクスチャを破棄します。
     //------------------------------------------------------------------------
     void RenderResources::DestroyTexture(TextureHandle texture) {

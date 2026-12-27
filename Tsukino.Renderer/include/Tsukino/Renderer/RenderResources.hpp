@@ -121,6 +121,13 @@ namespace Tsukino::Renderer {
         //! @param  [in] rowPitch data の1行のバイト数
         void UpdateTexture(TextureHandle texture, u32 x, u32 y, u32 width, u32 height, const void* data, u32 rowPitch);
 
+        //! テクスチャの大きさを取得します。
+        //! @param  [in]  texture 調べるテクスチャ
+        //! @param  [out] width   幅（ピクセル）
+        //! @param  [out] height  高さ（ピクセル）
+        //! @return 取得できたら true。無効なハンドルなら false（width・height は変えない）
+        bool TryGetTextureSize(TextureHandle texture, u32& width, u32& height) const;
+
         //! テクスチャを破棄します。
         //! @param  [in] texture 破棄するテクスチャ（無効なハンドルなら何もしない）
         //! @note  破棄したあとのハンドルは使わないこと（番号は別のテクスチャに使い回される）

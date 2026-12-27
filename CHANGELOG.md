@@ -21,6 +21,14 @@ carve-out for `Tsukino.Renderer` described under **API stability** in the README
 
 ### Added
 
+- **Sprites can draw textures made at run time.** `SpriteComponent::texture` takes a handle from `RenderResources::CreateTexture` and is
+  drawn instead of `textureHandle`; hit tests, masks and scroll bars use its size too (`RenderResources::TryGetTextureSize`).
+- **Crisp pixel art.** `SpriteComponent::sampling = SpriteSampling::Point` (default `Linear`, as before; optional in Prefab JSON).
+- **Windows for desktop companions.** `Window::GetBounds` / `SetBounds`, `GetWorkArea`, `GetDisplayScale`,
+  `GetCursorScreenPosition` and `SetTaskbarVisible`.
+- **Mouse buttons from the whole PC.** `Window::SetGlobalMouseCallback` (off by default, Windows only) uses Raw Input, so unlike the
+  `ClickThrough` hooks it does not watch the keyboard or delay other applications.
+- **GAMEDEV.md** explains desktop companions, textures rewritten at run time and reading a file's pixels.
 
 - **Closing the window from the game.** `Window::RequestClose()` makes the next `ProcessMessages` return false (a "Quit" button).
 - **Opening a web page.** `Window::OpenUrl(url)` opens the default browser (http and https only).

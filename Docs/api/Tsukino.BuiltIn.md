@@ -115,7 +115,7 @@
 - **Tsukino::BuiltIn::ECS::SpringBoneComponent::ColliderDef** — `Tsukino.BuiltIn/include/Tsukino/BuiltIn/ECS/Component/SpringBoneComponent.hpp`
   - attachNodeName, localOffset, radius
 - **Tsukino::BuiltIn::ECS::SpriteComponent** — `Tsukino.BuiltIn/include/Tsukino/BuiltIn/ECS/Component/SpriteComponent.hpp`
-  - textureHandle, blendMode, space, tintColor, uvRect, sortOrder, fillMode, fillAmount, fillStartAngle, fillClockwise, fillReverse, sliceBorder, sliceScale, raycastTarget, maskSource
+  - textureHandle, texture, sampling, blendMode, space, tintColor, uvRect, sortOrder, fillMode, fillAmount, fillStartAngle, fillClockwise, fillReverse, sliceBorder, sliceScale, raycastTarget, maskSource
 - **Tsukino::BuiltIn::ECS::SurfaceGradeComponent** — `Tsukino.BuiltIn/include/Tsukino/BuiltIn/ECS/Component/SurfaceGradeComponent.hpp`
   - enabled, saturation, tint
 - **Tsukino::BuiltIn::ECS::SurfaceGradeMaskComponent** — `Tsukino.BuiltIn/include/Tsukino/BuiltIn/ECS/Component/SurfaceGradeComponent.hpp`
@@ -187,6 +187,9 @@
   - `Radial`
   - `Horizontal`
   - `Vertical`
+- **Tsukino::BuiltIn::ECS::SpriteSampling** — `Tsukino.BuiltIn/include/Tsukino/BuiltIn/ECS/Component/SpriteComponent.hpp` — 画像を拡大・縮小して描くときの、画素の間の埋め方
+  - `Linear = 0`
+  - `Point`
 - **Tsukino::BuiltIn::ECS::SpriteSpace** — `Tsukino.BuiltIn/include/Tsukino/BuiltIn/ECS/Component/SpriteComponent.hpp` — スプライトをどの空間の座標として扱うか
   - `Screen = 0`
   - `World`

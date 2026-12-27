@@ -4,6 +4,7 @@
 //! @author 山﨑愛
 //-------------------------------------------------------------
 #include <Tsukino/EngineIntegration/ECS/System/SpriteRendererSystem.hpp>
+#include "SpriteImage.hpp"
 
 #include <Tsukino/EngineIntegration/EngineContext.hpp>
 
@@ -127,13 +128,15 @@ namespace Tsukino::BuiltIn::ECS {
             auto found = m_textureCache.find(handleId);
             if(found != m_textureCache.end())
                 return found->second;
-            Tsukino::Renderer::TextureHandle  texture{};
+            Tsukino::Renderer::TextureHandle           texture{};
             Tsukino::Core::Ref<Tsukino::Asset::IAsset> asset = ctx->assetManager->Get(handleId);
             if(asset && asset->GetType() == Tsukino::Asset::AssetType::Texture)
                 texture = ctx->renderer->GetResources().GetTexture(*std::static_pointer_cast<Tsukino::Asset::TextureAsset>(asset));
             m_textureCache[handleId] = texture;
             return texture;
         };
+        // 実行中に作ったテクスチャが渡されていれば、アセットより優先する
+        auto spriteTexture = [&](const SpriteComponent& sprite) { return sprite.texture.IsValid() ? sprite.texture : textureOf(sprite.textureHandle); };
 
         //-------------------------------------------------------------
         // 切り抜き（SpriteComponent::maskSource）の当て方を求める。
@@ -142,23 +145,23 @@ namespace Tsukino::BuiltIn::ECS {
         // 回転・拡大があっても当たる。マスクが潰れていて逆行列が無いときは false（描かない）
         //-------------------------------------------------------------
         struct MaskShape {
-            hlslpp::float4x4 matrix;     // マスクの四角を画面へ写す行列
+            hlslpp::float4x4 matrix;    // マスクの四角を画面へ写す行列
             bool             valid = false;
         };
         auto resolveMask = [&](const SpriteComponent& sprite, Tsukino::Renderer::TextureHandle& outTexture) -> MaskShape {
-            MaskShape shape;
+            MaskShape                  shape;
             const Tsukino::ECS::Entity mask = sprite.maskSource;
-            if(mask == entt::null || !registry.IsValid(mask) || !registry.HasComponent<TransformComponent>(mask) || !registry.HasComponent<SpriteComponent>(mask))
+            if(mask == entt::null || !registry.IsValid(mask) || !registry.HasComponent<TransformComponent>(mask)
+               || !registry.HasComponent<SpriteComponent>(mask))
                 return shape;
-            const auto& maskSprite = registry.GetComponent<SpriteComponent>(mask);
-            auto        maskAsset  = std::static_pointer_cast<Tsukino::Asset::TextureAsset>(ctx->assetManager->Get(maskSprite.textureHandle));
-            if(!maskAsset)
+            const auto&    maskSprite = registry.GetComponent<SpriteComponent>(mask);
+            hlslpp::float2 maskSize;
+            if(!TryGetSpriteImageSize(*ctx, maskSprite, maskSize))
                 return shape;
-            const UIRectUtility::LocalRect maskRect =
-                UIRectUtility::Resolve(registry, mask, hlslpp::float2(static_cast<float>(maskAsset->width), static_cast<float>(maskAsset->height)));
-            shape.matrix = UIRectUtility::ToMatrix(maskRect, registry.GetComponent<TransformComponent>(mask).worldMatrix);
-            outTexture   = textureOf(maskSprite.textureHandle);
-            shape.valid  = true;
+            const UIRectUtility::LocalRect maskRect = UIRectUtility::Resolve(registry, mask, maskSize);
+            shape.matrix                            = UIRectUtility::ToMatrix(maskRect, registry.GetComponent<TransformComponent>(mask).worldMatrix);
+            outTexture                              = spriteTexture(maskSprite);
+            shape.valid                             = true;
             return shape;
         };
         auto applyMask = [](const MaskShape& shape, const hlslpp::float4x4& drawMatrix, Tsukino::Renderer::CBufferMaterial& data) -> bool {
@@ -199,13 +202,12 @@ namespace Tsukino::BuiltIn::ECS {
             if(isFill && sprite.fillAmount <= 0.0f)
                 return;
 
-            std::shared_ptr<Tsukino::Asset::TextureAsset> textureAsset =
-                std::static_pointer_cast<Tsukino::Asset::TextureAsset>(ctx->assetManager->Get(sprite.textureHandle));
-            if(!textureAsset)
+            hlslpp::float2 imageSize;
+            if(!TryGetSpriteImageSize(*ctx, sprite, imageSize))
                 return;
 
-            float texW = static_cast<float>(textureAsset->width);
-            float texH = static_cast<float>(textureAsset->height);
+            const float texW = imageSize.x;
+            const float texH = imageSize.y;
 
             // 画面空間で描く四角（UIRectComponent があればその四角、無ければ画像のピクセルの大きさ）
             const UIRectUtility::LocalRect screenRect = UIRectUtility::Resolve(registry, entity, hlslpp::float2(texW, texH));
@@ -284,10 +286,11 @@ namespace Tsukino::BuiltIn::ECS {
             Tsukino::Renderer::Material& material = ctx->renderer->GetDrawQueue().AllocMaterial();
 
             // サンプラー設定
-            material.SetSampler(Tsukino::GraphicsCommon::SamplerType::LinearClamp);
+            material.SetSampler(sprite.sampling == SpriteSampling::Point ? Tsukino::GraphicsCommon::SamplerType::PointClamp
+                                                                         : Tsukino::GraphicsCommon::SamplerType::LinearClamp);
 
             // テクスチャ設定
-            material.SetTexture(textureOf(sprite.textureHandle));
+            material.SetTexture(spriteTexture(sprite));
 
             // 切り抜きの形（画面空間だけ）。マスクの画像は、スプライトが使わない AO の枠で渡す（Sprite.ps.sc の s_aoMap）
             MaskShape maskShape;

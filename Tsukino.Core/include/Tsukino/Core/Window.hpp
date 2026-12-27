@@ -60,6 +60,12 @@ namespace Tsukino::Core {
         using FocusLostCallback = std::function<void()>;
 
         //--------------------------------------------------------------
+        // PC 全体のマウスボタンの通知コールバックの型エイリアス
+        //! @note 引数はボタン（LButton / RButton / MButton）と、押したなら true・離したなら false
+        //--------------------------------------------------------------
+        using GlobalMouseCallback = std::function<void(Tsukino::Input::KeyCode, bool)>;
+
+        //--------------------------------------------------------------
         //! アプリの状態の変化（主にスマホ）です。
         //--------------------------------------------------------------
         enum class AppLifecycle {
@@ -148,6 +154,61 @@ namespace Tsukino::Core {
             int width  = 0;    //!< 幅
             int height = 0;    //!< 高さ
         };
+
+        //--------------------------------------------------------------
+        //! 画面全体での四角です（スクリーン座標。複数の画面では左端・上端が負になることもある）。
+        //--------------------------------------------------------------
+        struct ScreenRect {
+            int x      = 0;    //!< 左端
+            int y      = 0;    //!< 上端
+            int width  = 0;    //!< 幅
+            int height = 0;    //!< 高さ
+        };
+
+        //! ウィンドウの位置と大きさを取得します。
+        //! @return スクリーン座標の四角。生成前は大きさ 0
+        [[nodiscard]]
+        ScreenRect GetBounds() const;
+
+        //! ウィンドウの位置と大きさを変えます。
+        //! @param  [in] bounds スクリーン座標の四角（枠は含まない）
+        //! @note   描画の大きさは、次の ProcessMessages のあとに変わる
+        void SetBounds(const ScreenRect& bounds);
+
+        //! ウィンドウのある画面のうち、タスクバーなどに隠れない四角を取得します。
+        //! @return スクリーン座標の四角
+        [[nodiscard]]
+        ScreenRect GetWorkArea() const;
+
+        //! 渡した四角がいちばん大きく重なる画面の、タスクバーなどに隠れない四角を取得します。
+        //! @param  [in] bounds スクリーン座標の四角（前回の位置へ戻す前に、画面の外でないかを確かめるのに使う）
+        //! @return スクリーン座標の四角
+        [[nodiscard]]
+        ScreenRect GetWorkArea(const ScreenRect& bounds) const;
+
+        //! OS の拡大率を取得します。
+        //! @return 100% なら 1、150% なら 1.5
+        //! @note   Windows ではウィンドウの大きさをピクセルで指定するので、見た目の大きさを揃えるにはこれを掛ける
+        [[nodiscard]]
+        float GetDisplayScale() const;
+
+        //! カーソルの位置を取得します。
+        //! @param  [out] x スクリーン座標の X
+        //! @param  [out] y スクリーン座標の Y
+        //! @note   カーソルがウィンドウの外にあっても取れる
+        static void GetCursorScreenPosition(int* x, int* y);
+
+        //! タスクバーと Alt+Tab に出すかを切り替えます（Windows のみ）。
+        //! @param  [in] visible 出すなら true（既定）
+        //! @note   切り替えるとき、ウィンドウはいったん隠れる。最初の描画より前に呼ぶとよい
+        void SetTaskbarVisible(bool visible);
+
+        //! ほかのアプリの上も含めた、PC 全体のマウスボタンの通知を受け取ります（Windows のみ）。
+        //! @param  [in] callback 通知先。nullptr で受け取りをやめる
+        //! @return 受け取りを始められたら true（nullptr を渡したときも true）
+        //! @note   通知は ProcessMessages の中で、メインスレッドに届く。InputSystem には書かない。
+        //!         キーボードと座標は扱わない。フックと違い、ほかのアプリの操作を遅らせない
+        bool SetGlobalMouseCallback(GlobalMouseCallback callback);
 
         //--------------------------------------------------------------
         // UI を置いてよい四角を取得する関数
@@ -330,6 +391,9 @@ namespace Tsukino::Core {
         void ApplyEmbeddedIcon();
 
         std::vector<Tsukino::Input::InputEvent> m_inputQueue;    // フックから積まれた未処理の入力
+
+        void*               m_globalMouseWindow = nullptr;    // PC 全体のマウスボタンを受け取る、見えないウィンドウ（HWND）
+        GlobalMouseCallback m_globalMouseCallback;            // PC 全体のマウスボタンの通知先
 
         SDL_Window* m_window    = nullptr;    // SDL のウィンドウ
         void*       m_metalView = nullptr;    // iOS で描画に使う Metal のビュー（SDL_MetalView。ほかの OS では nullptr）

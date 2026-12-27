@@ -1526,6 +1526,13 @@
                     "cppType": "bool",
                     "jsonShape": "true / false",
                     "default": "true"
+                },
+                {
+                    "jsonKey": "sampling",
+                    "field": "sampling",
+                    "cppType": "SpriteSampling",
+                    "jsonShape": "number（enum の整数値）",
+                    "default": "SpriteSampling::Linear"
                 }
             ]
         },

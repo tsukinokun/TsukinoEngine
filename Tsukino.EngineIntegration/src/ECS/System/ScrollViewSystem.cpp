@@ -3,6 +3,7 @@
 //! @brief  ScrollViewSystemクラスの実装
 //-------------------------------------------------------------
 #include <Tsukino/EngineIntegration/ECS/System/ScrollViewSystem.hpp>
+#include "SpriteImage.hpp"
 #include <Tsukino/EngineIntegration/EngineContext.hpp>
 
 #include <Tsukino/BuiltIn/ECS/Component/ScrollBarComponent.hpp>
@@ -110,9 +111,9 @@ namespace Tsukino::BuiltIn::ECS {
                     scale      = hlslpp::float3(1.0f, 1.0f, 1.0f);
                 }
             } else if(size.x > 0.0f && size.y > 0.0f) {
-                auto texture = std::static_pointer_cast<Tsukino::Asset::TextureAsset>(ctx->assetManager->Get(sprite.textureHandle));
-                if(texture && texture->width > 0 && texture->height > 0)
-                    scale = hlslpp::float3(size.x / static_cast<float>(texture->width), size.y / static_cast<float>(texture->height), 1.0f);
+                hlslpp::float2 imageSize;
+                if(TryGetSpriteImageSize(*ctx, sprite, imageSize) && imageSize.x > 0.0f && imageSize.y > 0.0f)
+                    scale = hlslpp::float3(size.x / imageSize.x, size.y / imageSize.y, 1.0f);
             }
             transform.scale = scale;
             transform.dirty = true;

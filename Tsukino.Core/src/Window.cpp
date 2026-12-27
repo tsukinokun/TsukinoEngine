@@ -244,6 +244,53 @@ namespace Tsukino::Core {
             g_kbHook = nullptr;
         }
     }
+
+    // PC 全体のマウスボタンを受け取るウィンドウのクラス名
+    static constexpr const wchar_t* kGlobalMouseClassName = L"TsukinoGlobalMouse";
+
+    //--------------------------------------------------------------
+    //! PC 全体のマウスボタンを受け取るウィンドウの処理です。
+    //! @param  [in] hwnd    ウィンドウ
+    //! @param  [in] message メッセージの種類
+    //! @param  [in] wParam  メッセージの引数
+    //! @param  [in] lParam  メッセージの引数（WM_INPUT では HRAWINPUT）
+    //! @return メッセージの処理結果
+    //--------------------------------------------------------------
+    static LRESULT CALLBACK GlobalMouseProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam) {
+        if(message == WM_INPUT) {
+            RAWINPUT   input{};
+            UINT       size     = sizeof(input);
+            const auto callback = reinterpret_cast<Window::GlobalMouseCallback*>(::GetWindowLongPtrW(hwnd, GWLP_USERDATA));
+            const UINT read     = ::GetRawInputData(reinterpret_cast<HRAWINPUT>(lParam), RID_INPUT, &input, &size, sizeof(RAWINPUTHEADER));
+            if(callback && read != static_cast<UINT>(-1) && input.header.dwType == RIM_TYPEMOUSE) {
+                // Raw Input は物理的なボタンを返すので、左右の入れ替えの設定はここで合わせる
+                const bool    swapped = ::GetSystemMetrics(SM_SWAPBUTTON) != 0;
+                const KeyCode left    = swapped ? KeyCode::RButton : KeyCode::LButton;
+                const KeyCode right   = swapped ? KeyCode::LButton : KeyCode::RButton;
+                const struct {
+                    USHORT  flag;
+                    KeyCode key;
+                    bool    pressed;
+                } buttons[] = {
+                    {RI_MOUSE_LEFT_BUTTON_DOWN,   left,             true },
+                    {RI_MOUSE_LEFT_BUTTON_UP,     left,             false},
+                    {RI_MOUSE_RIGHT_BUTTON_DOWN,  right,            true },
+                    {RI_MOUSE_RIGHT_BUTTON_UP,    right,            false},
+                    {RI_MOUSE_MIDDLE_BUTTON_DOWN, KeyCode::MButton, true },
+                    {RI_MOUSE_MIDDLE_BUTTON_UP,   KeyCode::MButton, false},
+                };
+
+                // 通知先が受け取りをやめても壊れないよう、写しを呼ぶ
+                const Window::GlobalMouseCallback notify = *callback;
+                for(const auto& button : buttons) {
+                    if(notify && (input.data.mouse.usButtonFlags & button.flag) != 0) {
+                        notify(button.key, button.pressed);
+                    }
+                }
+            }
+        }
+        return ::DefWindowProcW(hwnd, message, wParam, lParam);    // WM_INPUT の後始末もここで行われる
+    }
 }    // namespace Tsukino::Core
 #endif
 
@@ -275,6 +322,7 @@ namespace Tsukino::Core {
         m_focusLostCallback = nullptr;
         m_lifecycleCallback = nullptr;
         m_hitTestCallback   = nullptr;
+        SetGlobalMouseCallback(nullptr);
 
         if(m_metalView) {
             SDL_Metal_DestroyView(static_cast<SDL_MetalView>(m_metalView));
@@ -830,6 +878,155 @@ namespace Tsukino::Core {
         SDL_Event event{};
         event.type = SDL_EVENT_QUIT;
         SDL_PushEvent(&event);
+    }
+
+    //----------------------------------------------------------------------------
+    //! ウィンドウの位置と大きさを取得します。
+    //----------------------------------------------------------------------------
+    Window::ScreenRect Window::GetBounds() const {
+        ScreenRect bounds;
+        if(m_window) {
+            SDL_GetWindowPosition(m_window, &bounds.x, &bounds.y);
+            SDL_GetWindowSize(m_window, &bounds.width, &bounds.height);
+        }
+        return bounds;
+    }
+
+    //----------------------------------------------------------------------------
+    //! ウィンドウの位置と大きさを変えます。
+    //----------------------------------------------------------------------------
+    void Window::SetBounds(const ScreenRect& bounds) {
+        if(!m_window || bounds.width <= 0 || bounds.height <= 0)
+            return;
+        const ScreenRect current = GetBounds();
+        if(bounds.width != current.width || bounds.height != current.height) {
+            SDL_SetWindowSize(m_window, bounds.width, bounds.height);
+        }
+        if(bounds.x != current.x || bounds.y != current.y) {
+            SDL_SetWindowPosition(m_window, bounds.x, bounds.y);
+        }
+    }
+
+    //----------------------------------------------------------------------------
+    //! ウィンドウのある画面の、隠れない四角を取得します。
+    //----------------------------------------------------------------------------
+    Window::ScreenRect Window::GetWorkArea() const {
+        return GetWorkArea(GetBounds());
+    }
+
+    //----------------------------------------------------------------------------
+    //! 渡した四角が重なる画面の、隠れない四角を取得します。
+    //----------------------------------------------------------------------------
+    Window::ScreenRect Window::GetWorkArea(const ScreenRect& bounds) const {
+        const SDL_Rect rect{bounds.x, bounds.y, bounds.width, bounds.height};
+        SDL_DisplayID  display = SDL_GetDisplayForRect(&rect);
+        if(display == 0) {
+            display = SDL_GetPrimaryDisplay();
+        }
+        SDL_Rect area{};
+        if(!SDL_GetDisplayUsableBounds(display, &area))
+            return bounds;
+        return ScreenRect{area.x, area.y, area.w, area.h};
+    }
+
+    //----------------------------------------------------------------------------
+    //! OS の拡大率を取得します。
+    //----------------------------------------------------------------------------
+    float Window::GetDisplayScale() const {
+        const float scale = m_window ? SDL_GetWindowDisplayScale(m_window) : 0.0f;
+        return scale > 0.0f ? scale : 1.0f;
+    }
+
+    //----------------------------------------------------------------------------
+    //! カーソルの位置を取得します。
+    //----------------------------------------------------------------------------
+    void Window::GetCursorScreenPosition(int* x, int* y) {
+        float cursorX = 0.0f, cursorY = 0.0f;
+        SDL_GetGlobalMouseState(&cursorX, &cursorY);
+        if(x)
+            *x = static_cast<int>(std::lround(cursorX));
+        if(y)
+            *y = static_cast<int>(std::lround(cursorY));
+    }
+
+    //----------------------------------------------------------------------------
+    //! タスクバーと Alt+Tab に出すかを切り替えます。
+    //----------------------------------------------------------------------------
+    void Window::SetTaskbarVisible([[maybe_unused]] bool visible) {
+#if defined(_WIN32)
+        HWND hwnd = static_cast<HWND>(GetNativeHandle());
+        if(!hwnd)
+            return;
+
+        const LONG_PTR current = ::GetWindowLongPtr(hwnd, GWL_EXSTYLE);
+        const LONG_PTR style   = visible ? (current & ~WS_EX_TOOLWINDOW) : ((current & ~WS_EX_APPWINDOW) | WS_EX_TOOLWINDOW);
+        if(style == current)
+            return;
+
+        // タスクバーは表示した瞬間のスタイルしか見ないので、いったん隠してから変える
+        SDL_HideWindow(m_window);
+        ::SetWindowLongPtr(hwnd, GWL_EXSTYLE, style);
+        SDL_ShowWindow(m_window);
+#endif
+    }
+
+    //----------------------------------------------------------------------------
+    //! PC 全体のマウスボタンの通知を受け取ります。
+    //----------------------------------------------------------------------------
+    bool Window::SetGlobalMouseCallback(GlobalMouseCallback callback) {
+        m_globalMouseCallback = std::move(callback);
+
+#if defined(_WIN32)
+        constexpr USHORT kUsagePageGeneric = 0x01;
+        constexpr USHORT kUsageMouse       = 0x02;
+        HWND             hwnd              = static_cast<HWND>(m_globalMouseWindow);
+
+        if(!m_globalMouseCallback) {
+            if(hwnd) {
+                const RAWINPUTDEVICE device{kUsagePageGeneric, kUsageMouse, RIDEV_REMOVE, nullptr};
+                ::RegisterRawInputDevices(&device, 1, sizeof(device));
+                ::DestroyWindow(hwnd);
+                m_globalMouseWindow = nullptr;
+            }
+            return true;
+        }
+        if(hwnd)
+            return true;    // 通知先だけを差し替えた
+
+        //--------------------------------------------------------------
+        // 受け取り専用の見えないウィンドウを作る。メッセージは SDL_PollEvent が
+        // このスレッドの分をまとめて配るので、ProcessMessages の中で届く
+        //--------------------------------------------------------------
+        const HINSTANCE instance = ::GetModuleHandleW(nullptr);
+        WNDCLASSW       windowClass{};
+        windowClass.lpfnWndProc   = GlobalMouseProc;
+        windowClass.hInstance     = instance;
+        windowClass.lpszClassName = kGlobalMouseClassName;
+        ::RegisterClassW(&windowClass);    // 2回目以降は登録済みで失敗するが、そのまま使える
+
+        hwnd = ::CreateWindowExW(0, kGlobalMouseClassName, L"", 0, 0, 0, 0, 0, HWND_MESSAGE, nullptr, instance, nullptr);
+        if(!hwnd) {
+            Log::Error("Window: Failed to create the global mouse window. Clicks on other applications are not reported.");
+            m_globalMouseCallback = nullptr;
+            return false;
+        }
+        ::SetWindowLongPtrW(hwnd, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(&m_globalMouseCallback));
+
+        // INPUTSINK: 自分が前面に無くても届く
+        const RAWINPUTDEVICE device{kUsagePageGeneric, kUsageMouse, RIDEV_INPUTSINK, hwnd};
+        if(!::RegisterRawInputDevices(&device, 1, sizeof(device))) {
+            Log::Error("Window: Failed to register raw mouse input. Clicks on other applications are not reported.");
+            ::DestroyWindow(hwnd);
+            m_globalMouseCallback = nullptr;
+            return false;
+        }
+        m_globalMouseWindow = hwnd;
+        return true;
+#else
+        const bool supported  = !m_globalMouseCallback;
+        m_globalMouseCallback = nullptr;
+        return supported;
+#endif
     }
 
     //--------------------------------------------------------------

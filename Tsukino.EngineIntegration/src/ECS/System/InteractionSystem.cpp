@@ -4,6 +4,7 @@
 //! @author 山﨑愛
 //-------------------------------------------------------------
 #include <Tsukino/EngineIntegration/ECS/System/InteractionSystem.hpp>
+#include "SpriteImage.hpp"
 #include <Tsukino/BuiltIn/ECS/Component/TransformComponent.hpp>
 #include <Tsukino/BuiltIn/ECS/Component/DraggableComponent.hpp>
 #include <Tsukino/BuiltIn/ECS/Component/PointerTargetComponent.hpp>
@@ -48,12 +49,11 @@ namespace Tsukino::BuiltIn::ECS {
                               const SpriteComponent&                     sprite,
                               const hlslpp::float2&                      point,
                               bool*                                      outInside) {
-            auto textureAsset = std::static_pointer_cast<Tsukino::Asset::TextureAsset>(ctx->assetManager->Get(sprite.textureHandle));
-            if(!textureAsset)
+            hlslpp::float2 imageSize;
+            if(!TryGetSpriteImageSize(*ctx, sprite, imageSize))
                 return false;
 
-            const hlslpp::float2           textureSize(static_cast<float>(textureAsset->width), static_cast<float>(textureAsset->height));
-            const UIRectUtility::LocalRect rect = UIRectUtility::Resolve(registry, entity, textureSize);
+            const UIRectUtility::LocalRect rect = UIRectUtility::Resolve(registry, entity, imageSize);
 
             *outInside = UIRectUtility::Contains(transform.worldMatrix, rect, point);
             return true;

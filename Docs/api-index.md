@@ -100,6 +100,7 @@
 - `Tsukino::BuiltIn::ECS::RigidbodyType`（列挙型）— `Tsukino.BuiltIn/include/Tsukino/BuiltIn/ECS/Component/RigidbodyComponent.hpp`
 - `Tsukino::BuiltIn::ECS::SpriteBlendMode`（列挙型）— `Tsukino.BuiltIn/include/Tsukino/BuiltIn/ECS/Component/SpriteComponent.hpp`
 - `Tsukino::BuiltIn::ECS::SpriteFillMode`（列挙型）— `Tsukino.BuiltIn/include/Tsukino/BuiltIn/ECS/Component/SpriteComponent.hpp`
+- `Tsukino::BuiltIn::ECS::SpriteSampling`（列挙型）— `Tsukino.BuiltIn/include/Tsukino/BuiltIn/ECS/Component/SpriteComponent.hpp`
 - `Tsukino::BuiltIn::ECS::SpriteSpace`（列挙型）— `Tsukino.BuiltIn/include/Tsukino/BuiltIn/ECS/Component/SpriteComponent.hpp`
 - `Tsukino::BuiltIn::ECS::TerrainNoiseType`（列挙型）— `Tsukino.BuiltIn/include/Tsukino/BuiltIn/ECS/Component/TerrainGenerationRequestComponent.hpp`
 - `Tsukino::BuiltIn::ECS::UITweenLoop`（列挙型）— `Tsukino.BuiltIn/include/Tsukino/BuiltIn/ECS/Component/UITweenComponent.hpp`
@@ -164,6 +165,7 @@
 - `Tsukino::Core::Testing::TestCase` — `Tsukino.Core/include/Tsukino/Core/Testing/UnitTest.hpp`
 - `Tsukino::Core::Window` — `Tsukino.Core/include/Tsukino/Core/Window.hpp`
 - `Tsukino::Core::Window::SafeArea` — `Tsukino.Core/include/Tsukino/Core/Window.hpp`
+- `Tsukino::Core::Window::ScreenRect` — `Tsukino.Core/include/Tsukino/Core/Window.hpp`
 - `Tsukino::ECS::EntityRef` — `Tsukino.Core/include/Tsukino/Core/ECS/EntityRef/EntityRef.hpp`
 - `Tsukino::ECS::EntityRefResolverArchive` — `Tsukino.Core/include/Tsukino/Core/ECS/EntityRef/EntityRefResolverArchive.hpp`
 - `Tsukino::ECS::EventBus` — `Tsukino.Core/include/Tsukino/Core/ECS/Event/EventBus.hpp`
