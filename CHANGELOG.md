@@ -9,6 +9,8 @@ carve-out for `Tsukino.Renderer` described under **API stability** in the README
 
 ### Fixed
 
+- **Builds printed "is not recognized" errors on a Japanese Windows.** `find-msbuild.cmd` had UTF-8 comments that cmd misread in
+  code page 932. The comments are ASCII now; the search order is unchanged.
 - **Two gamepad slots could read the same gamepad.** After one was unplugged, its slot opened another one that was already in
   use. A slot now opens only a gamepad no other slot has, and a newly connected one goes to the lowest free slot, so a gamepad
   plugged back in returns to its slot.
@@ -16,6 +18,7 @@ carve-out for `Tsukino.Renderer` described under **API stability** in the README
   frames can be kept in one image. The drawn size does not change; not combined with the 9-slice.
 
 ### Added
+
 
 - **Closing the window from the game.** `Window::RequestClose()` makes the next `ProcessMessages` return false (a "Quit" button).
 - **Opening a web page.** `Window::OpenUrl(url)` opens the default browser (http and https only).
