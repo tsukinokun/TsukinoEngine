@@ -33,6 +33,8 @@ carve-out for `Tsukino.Renderer` described under **API stability** in the README
   `GetCursorScreenPosition` and `SetTaskbarVisible`.
 - **Mouse buttons from the whole PC.** `Window::SetGlobalMouseCallback` (off by default, Windows only) uses Raw Input, so unlike the
   `ClickThrough` hooks it does not watch the keyboard or delay other applications.
+- **Counting key presses on the whole PC.** `Window::SetGlobalKeyPressCallback` (off by default, Windows only) says that a key was
+  pressed, never which one. A held key counts once.
 - **GAMEDEV.md** explains desktop companions, textures rewritten at run time and reading a file's pixels.
 - **`ModelComponent::castShadow`** (on by default). Turn it off for small parts that would only cast noisy shadows on the
   surface right below them.

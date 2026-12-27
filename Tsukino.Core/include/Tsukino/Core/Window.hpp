@@ -65,6 +65,9 @@ namespace Tsukino::Core {
         //--------------------------------------------------------------
         using GlobalMouseCallback = std::function<void(Tsukino::Input::KeyCode, bool)>;
 
+        //! PC 全体のキー入力の通知（SetGlobalKeyPressCallback）。どのキーかは渡さない
+        using GlobalKeyPressCallback = std::function<void()>;
+
         //--------------------------------------------------------------
         //! アプリの状態の変化（主にスマホ）です。
         //--------------------------------------------------------------
@@ -209,6 +212,13 @@ namespace Tsukino::Core {
         //! @note   通知は ProcessMessages の中で、メインスレッドに届く。InputSystem には書かない。
         //!         キーボードと座標は扱わない。フックと違い、ほかのアプリの操作を遅らせない
         bool SetGlobalMouseCallback(GlobalMouseCallback callback);
+
+        //! ほかのアプリの上も含めて、PC のどこかでキーが押されたことの通知を受け取ります（Windows のみ）。
+        //! @param  [in] callback 通知先。nullptr で受け取りをやめる
+        //! @return 受け取りを始められたら true（nullptr を渡したときも true）
+        //! @note   押した回数を数えるためのもの。ほかのアプリへの入力を読み取れないよう、どのキーかは渡さず、記録もしない。
+        //!         押しっぱなしは1回と数える。通知は ProcessMessages の中で、メインスレッドに届く
+        bool SetGlobalKeyPressCallback(GlobalKeyPressCallback callback);
 
         //--------------------------------------------------------------
         // UI を置いてよい四角を取得する関数
@@ -394,6 +404,8 @@ namespace Tsukino::Core {
 
         void*               m_globalMouseWindow = nullptr;    // PC 全体のマウスボタンを受け取る、見えないウィンドウ（HWND）
         GlobalMouseCallback m_globalMouseCallback;            // PC 全体のマウスボタンの通知先
+        void*                  m_globalKeyWindow = nullptr;    // PC 全体のキー入力を受け取る、見えないウィンドウ（HWND）
+        GlobalKeyPressCallback m_globalKeyPressCallback;       // PC 全体のキー入力の通知先
 
         SDL_Window* m_window    = nullptr;    // SDL のウィンドウ
         void*       m_metalView = nullptr;    // iOS で描画に使う Metal のビュー（SDL_MetalView。ほかの OS では nullptr）

@@ -207,6 +207,7 @@ engine.Initialize(300, 240, "Pet", Tsukino::Core::Window::WindowStyle::Popup);  
 window.SetTopmost(true);
 window.SetTaskbarVisible(false);                   // no taskbar button (Windows); call before the first Render
 window.SetGlobalMouseCallback([&](Tsukino::Input::KeyCode button, bool pressed) { /* clicks anywhere on the PC */ });
+window.SetGlobalKeyPressCallback([&] { /* some key was pressed anywhere on the PC */ });
 ```
 
 - `Window::GetBounds` / `SetBounds` (screen coordinates), `GetWorkArea()` / `GetWorkArea(bounds)` (the screen minus the taskbar; clamp a saved
@@ -217,7 +218,8 @@ window.SetGlobalMouseCallback([&](Tsukino::Input::KeyCode button, bool pressed) 
   (`Update` queues the draw commands that `Render` consumes). **Draw 3 frames after each change**: a rendered frame reaches the screen
   only when the next one starts, and a resize takes one more. In skipped loops call `inputSystem->Update()` so key presses do not repeat.
 - `SetGlobalMouseCallback` runs inside `ProcessMessages`, reports buttons only (no position, no keyboard) and does not slow other apps.
-  Clicks on windows running as administrator may not arrive. Pass `nullptr` to stop.
+  `SetGlobalKeyPressCallback` works the same way for the keyboard. It is for counting: it never tells which key, and a held key counts once.
+  Input to windows running as administrator may not arrive. Pass `nullptr` to stop.
 - The first click on an unfocused window is swallowed unless `SDL_SetHint(SDL_HINT_MOUSE_FOCUS_CLICKTHROUGH, "1")` is set before `Initialize`.
 - `WindowStyle::ClickThrough` installs global mouse **and keyboard** hooks; a plain rectangular companion does not need it.
   Its background is **not see-through** at present: the final tonemap pass writes alpha 1, so a cleared area shows black.

@@ -16,6 +16,7 @@
 #define SDL_MAIN_HANDLED
 #include <SDL3/SDL_main.h>
 
+#include <bitset>
 #include <cmath>
 
 #if defined(_WIN32)
@@ -245,8 +246,10 @@ namespace Tsukino::Core {
         }
     }
 
-    // PC 全体のマウスボタンを受け取るウィンドウのクラス名
-    static constexpr const wchar_t* kGlobalMouseClassName = L"TsukinoGlobalMouse";
+    // Raw Input の機器の種類（HID の Usage）
+    static constexpr USHORT kRawUsagePageGeneric = 0x01;
+    static constexpr USHORT kRawUsageMouse       = 0x02;
+    static constexpr USHORT kRawUsageKeyboard    = 0x06;
 
     //--------------------------------------------------------------
     //! PC 全体のマウスボタンを受け取るウィンドウの処理です。
@@ -291,6 +294,87 @@ namespace Tsukino::Core {
         }
         return ::DefWindowProcW(hwnd, message, wParam, lParam);    // WM_INPUT の後始末もここで行われる
     }
+
+    // 押されているキー。押しっぱなしの繰り返しを数えないためだけに使い、離されれば消える
+    static std::bitset<768> g_globalKeysDown;
+
+    //--------------------------------------------------------------
+    //! PC 全体のキー入力を受け取るウィンドウの処理です。
+    //! @param  [in] hwnd    ウィンドウ
+    //! @param  [in] message メッセージの種類
+    //! @param  [in] wParam  メッセージの引数
+    //! @param  [in] lParam  メッセージの引数（WM_INPUT では HRAWINPUT）
+    //! @return メッセージの処理結果
+    //--------------------------------------------------------------
+    static LRESULT CALLBACK GlobalKeyProc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam) {
+        if(message == WM_INPUT) {
+            RAWINPUT   input{};
+            UINT       size     = sizeof(input);
+            const auto callback = reinterpret_cast<Window::GlobalKeyPressCallback*>(::GetWindowLongPtrW(hwnd, GWLP_USERDATA));
+            const UINT read     = ::GetRawInputData(reinterpret_cast<HRAWINPUT>(lParam), RID_INPUT, &input, &size, sizeof(RAWINPUTHEADER));
+            if(callback && read != static_cast<UINT>(-1) && input.header.dwType == RIM_TYPEKEYBOARD) {
+                const RAWKEYBOARD& key = input.data.keyboard;
+                // VKey が 255 のものは、矢印キーなどに付いてくる見せかけの信号
+                if(key.VKey != 255 && key.MakeCode != KEYBOARD_OVERRUN_MAKE_CODE) {
+                    // ソフトウェアが送った入力には MakeCode が無いことがあるので、そのときは仮想キーで見分ける
+                    const size_t index   = key.MakeCode != 0 ? (key.MakeCode & 0xFFu) | ((key.Flags & RI_KEY_E0) != 0 ? 0x100u : 0u)
+                                                             : (key.VKey & 0xFFu) | 0x200u;
+                    const bool   pressed = (key.Flags & RI_KEY_BREAK) == 0;
+                    const bool   first   = pressed && !g_globalKeysDown[index];
+                    g_globalKeysDown[index] = pressed;
+
+                    // 通知先が受け取りをやめても壊れないよう、写しを呼ぶ
+                    const Window::GlobalKeyPressCallback notify = *callback;
+                    if(first && notify) {
+                        notify();
+                    }
+                }
+            }
+        }
+        return ::DefWindowProcW(hwnd, message, wParam, lParam);
+    }
+
+    //--------------------------------------------------------------
+    //! Raw Input を受け取る、見えないウィンドウを作ります。
+    //! @param  [in] className ウィンドウのクラス名
+    //! @param  [in] procedure ウィンドウの処理
+    //! @param  [in] usage     受け取る機器の種類
+    //! @param  [in] callback  処理の中で使う通知先（ウィンドウより長く生きること）
+    //! @return 作ったウィンドウ。失敗したら nullptr
+    //! @note   メッセージは SDL_PollEvent がこのスレッドの分をまとめて配るので、ProcessMessages の中で届く
+    //--------------------------------------------------------------
+    static HWND OpenRawInputWindow(const wchar_t* className, WNDPROC procedure, USHORT usage, void* callback) {
+        const HINSTANCE instance = ::GetModuleHandleW(nullptr);
+        WNDCLASSW       windowClass{};
+        windowClass.lpfnWndProc   = procedure;
+        windowClass.hInstance     = instance;
+        windowClass.lpszClassName = className;
+        ::RegisterClassW(&windowClass);    // 2回目以降は登録済みで失敗するが、そのまま使える
+
+        const HWND hwnd = ::CreateWindowExW(0, className, L"", 0, 0, 0, 0, 0, HWND_MESSAGE, nullptr, instance, nullptr);
+        if(!hwnd)
+            return nullptr;
+        ::SetWindowLongPtrW(hwnd, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(callback));
+
+        // INPUTSINK: 自分が前面に無くても届く
+        const RAWINPUTDEVICE device{kRawUsagePageGeneric, usage, RIDEV_INPUTSINK, hwnd};
+        if(!::RegisterRawInputDevices(&device, 1, sizeof(device))) {
+            ::DestroyWindow(hwnd);
+            return nullptr;
+        }
+        return hwnd;
+    }
+
+    //--------------------------------------------------------------
+    //! Raw Input の受け取りをやめ、ウィンドウを破棄します。
+    //! @param  [in] hwnd  OpenRawInputWindow で作ったウィンドウ
+    //! @param  [in] usage 受け取っていた機器の種類
+    //--------------------------------------------------------------
+    static void CloseRawInputWindow(HWND hwnd, USHORT usage) {
+        const RAWINPUTDEVICE device{kRawUsagePageGeneric, usage, RIDEV_REMOVE, nullptr};
+        ::RegisterRawInputDevices(&device, 1, sizeof(device));
+        ::DestroyWindow(hwnd);
+    }
 }    // namespace Tsukino::Core
 #endif
 
@@ -323,6 +407,7 @@ namespace Tsukino::Core {
         m_lifecycleCallback = nullptr;
         m_hitTestCallback   = nullptr;
         SetGlobalMouseCallback(nullptr);
+        SetGlobalKeyPressCallback(nullptr);
 
         if(m_metalView) {
             SDL_Metal_DestroyView(static_cast<SDL_MetalView>(m_metalView));
@@ -977,54 +1062,58 @@ namespace Tsukino::Core {
         m_globalMouseCallback = std::move(callback);
 
 #if defined(_WIN32)
-        constexpr USHORT kUsagePageGeneric = 0x01;
-        constexpr USHORT kUsageMouse       = 0x02;
-        HWND             hwnd              = static_cast<HWND>(m_globalMouseWindow);
-
         if(!m_globalMouseCallback) {
-            if(hwnd) {
-                const RAWINPUTDEVICE device{kUsagePageGeneric, kUsageMouse, RIDEV_REMOVE, nullptr};
-                ::RegisterRawInputDevices(&device, 1, sizeof(device));
-                ::DestroyWindow(hwnd);
+            if(m_globalMouseWindow) {
+                CloseRawInputWindow(static_cast<HWND>(m_globalMouseWindow), kRawUsageMouse);
                 m_globalMouseWindow = nullptr;
             }
             return true;
         }
-        if(hwnd)
+        if(m_globalMouseWindow)
             return true;    // 通知先だけを差し替えた
 
-        //--------------------------------------------------------------
-        // 受け取り専用の見えないウィンドウを作る。メッセージは SDL_PollEvent が
-        // このスレッドの分をまとめて配るので、ProcessMessages の中で届く
-        //--------------------------------------------------------------
-        const HINSTANCE instance = ::GetModuleHandleW(nullptr);
-        WNDCLASSW       windowClass{};
-        windowClass.lpfnWndProc   = GlobalMouseProc;
-        windowClass.hInstance     = instance;
-        windowClass.lpszClassName = kGlobalMouseClassName;
-        ::RegisterClassW(&windowClass);    // 2回目以降は登録済みで失敗するが、そのまま使える
-
-        hwnd = ::CreateWindowExW(0, kGlobalMouseClassName, L"", 0, 0, 0, 0, 0, HWND_MESSAGE, nullptr, instance, nullptr);
-        if(!hwnd) {
-            Log::Error("Window: Failed to create the global mouse window. Clicks on other applications are not reported.");
-            m_globalMouseCallback = nullptr;
-            return false;
-        }
-        ::SetWindowLongPtrW(hwnd, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(&m_globalMouseCallback));
-
-        // INPUTSINK: 自分が前面に無くても届く
-        const RAWINPUTDEVICE device{kUsagePageGeneric, kUsageMouse, RIDEV_INPUTSINK, hwnd};
-        if(!::RegisterRawInputDevices(&device, 1, sizeof(device))) {
+        m_globalMouseWindow = OpenRawInputWindow(L"TsukinoGlobalMouse", GlobalMouseProc, kRawUsageMouse, &m_globalMouseCallback);
+        if(!m_globalMouseWindow) {
             Log::Error("Window: Failed to register raw mouse input. Clicks on other applications are not reported.");
-            ::DestroyWindow(hwnd);
             m_globalMouseCallback = nullptr;
             return false;
         }
-        m_globalMouseWindow = hwnd;
         return true;
 #else
         const bool supported  = !m_globalMouseCallback;
         m_globalMouseCallback = nullptr;
+        return supported;
+#endif
+    }
+
+    //----------------------------------------------------------------------------
+    //! PC のどこかでキーが押されたことの通知を受け取ります。
+    //----------------------------------------------------------------------------
+    bool Window::SetGlobalKeyPressCallback(GlobalKeyPressCallback callback) {
+        m_globalKeyPressCallback = std::move(callback);
+
+#if defined(_WIN32)
+        if(!m_globalKeyPressCallback) {
+            if(m_globalKeyWindow) {
+                CloseRawInputWindow(static_cast<HWND>(m_globalKeyWindow), kRawUsageKeyboard);
+                m_globalKeyWindow = nullptr;
+            }
+            return true;
+        }
+        if(m_globalKeyWindow)
+            return true;    // 通知先だけを差し替えた
+
+        g_globalKeysDown.reset();
+        m_globalKeyWindow = OpenRawInputWindow(L"TsukinoGlobalKey", GlobalKeyProc, kRawUsageKeyboard, &m_globalKeyPressCallback);
+        if(!m_globalKeyWindow) {
+            Log::Error("Window: Failed to register raw keyboard input. Key presses on other applications are not reported.");
+            m_globalKeyPressCallback = nullptr;
+            return false;
+        }
+        return true;
+#else
+        const bool supported     = !m_globalKeyPressCallback;
+        m_globalKeyPressCallback = nullptr;
         return supported;
 #endif
     }

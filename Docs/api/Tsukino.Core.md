@@ -71,6 +71,7 @@
 | `float GetDisplayScale() const` | OS の拡大率を取得します。 |
 | `void SetTaskbarVisible(bool visible)` | タスクバーと Alt+Tab に出すかを切り替えます。 |
 | `bool SetGlobalMouseCallback(GlobalMouseCallback callback)` | PC 全体のマウスボタンの通知を受け取ります。 |
+| `bool SetGlobalKeyPressCallback(GlobalKeyPressCallback callback)` | PC のどこかでキーが押されたことの通知を受け取ります。 |
 | `SafeArea GetSafeArea() const` | UI を置いてよい四角を取得する関数 |
 | `bool IsInBackground() const` |  |
 | `void SetHitTestCallback(HitTestCallback callback)` |  |
@@ -254,7 +255,7 @@
 - **Tsukino::Core::Testing::TestCase** — `Tsukino.Core/include/Tsukino/Core/Testing/UnitTest.hpp`
   - name, function
 - **Tsukino::Core::Window** — `Tsukino.Core/include/Tsukino/Core/Window.hpp`
-  - Window(), ~Window(), Window(), operator=(), Create(), ProcessMessages(), SetInputCallback(), SetResizeCallback(), SetFocusLostCallback(), SetLifecycleCallback(), GetBounds(), SetBounds(), GetWorkArea(), GetWorkArea(), GetDisplayScale(), SetTaskbarVisible(), SetGlobalMouseCallback(), GetSafeArea(), IsInBackground(), SetHitTestCallback(), GetSDLWindow(), GetNativeHandle(), GetWidth(), GetHeight(), SetTopmost(), IsTopmost(), SetUpdateMode(), SetClickThroughEnabled(), UpdateClickThroughFromHitTest(), EnqueueInput(), SetFullscreen(), SetCursorVisible(), IsFocused(), CenterCursor(), RequestClose(), GetCursorScreenPosition(), OpenUrl()
+  - Window(), ~Window(), Window(), operator=(), Create(), ProcessMessages(), SetInputCallback(), SetResizeCallback(), SetFocusLostCallback(), SetLifecycleCallback(), GetBounds(), SetBounds(), GetWorkArea(), GetWorkArea(), GetDisplayScale(), SetTaskbarVisible(), SetGlobalMouseCallback(), SetGlobalKeyPressCallback(), GetSafeArea(), IsInBackground(), SetHitTestCallback(), GetSDLWindow(), GetNativeHandle(), GetWidth(), GetHeight(), SetTopmost(), IsTopmost(), SetUpdateMode(), SetClickThroughEnabled(), UpdateClickThroughFromHitTest(), EnqueueInput(), SetFullscreen(), SetCursorVisible(), IsFocused(), CenterCursor(), RequestClose(), GetCursorScreenPosition(), OpenUrl()
 - **Tsukino::Core::Window::SafeArea** — `Tsukino.Core/include/Tsukino/Core/Window.hpp`
   - x, y, width, height
 - **Tsukino::Core::Window::ScreenRect** — `Tsukino.Core/include/Tsukino/Core/Window.hpp`
