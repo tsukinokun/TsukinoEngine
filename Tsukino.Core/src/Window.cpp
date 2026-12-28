@@ -619,6 +619,15 @@ namespace Tsukino::Core {
                 break;
 
             //--------------------------------------------------------------
+            // 最小化から戻った。その間に頼まれた位置と大きさへ変える
+            //--------------------------------------------------------------
+            case SDL_EVENT_WINDOW_RESTORED:
+                if(m_pendingBounds.width > 0) {
+                    SetBounds(m_pendingBounds);
+                }
+                break;
+
+            //--------------------------------------------------------------
             // フォーカス
             //
             // キーを押したまま Alt+Tab するとキーを離した通知は移動先のウィンドウへ
@@ -969,6 +978,8 @@ namespace Tsukino::Core {
     //! ウィンドウの位置と大きさを取得します。
     //----------------------------------------------------------------------------
     Window::ScreenRect Window::GetBounds() const {
+        if(m_pendingBounds.width > 0)
+            return m_pendingBounds;
         ScreenRect bounds;
         if(m_window) {
             SDL_GetWindowPosition(m_window, &bounds.x, &bounds.y);
@@ -983,6 +994,12 @@ namespace Tsukino::Core {
     void Window::SetBounds(const ScreenRect& bounds) {
         if(!m_window || bounds.width <= 0 || bounds.height <= 0)
             return;
+        // 最小化している間の変更は OS に届かず消えるので、元に戻るまで覚えておく
+        if((SDL_GetWindowFlags(m_window) & SDL_WINDOW_MINIMIZED) != 0) {
+            m_pendingBounds = bounds;
+            return;
+        }
+        m_pendingBounds          = {};
         const ScreenRect current = GetBounds();
         if(bounds.width != current.width || bounds.height != current.height) {
             SDL_SetWindowSize(m_window, bounds.width, bounds.height);

@@ -169,13 +169,13 @@ namespace Tsukino::Core {
         };
 
         //! ウィンドウの位置と大きさを取得します。
-        //! @return スクリーン座標の四角。生成前は大きさ 0
+        //! @return スクリーン座標の四角。生成前は大きさ 0。最小化している間は、元に戻したときの四角
         [[nodiscard]]
         ScreenRect GetBounds() const;
 
         //! ウィンドウの位置と大きさを変えます。
         //! @param  [in] bounds スクリーン座標の四角（枠は含まない）
-        //! @note   描画の大きさは、次の ProcessMessages のあとに変わる
+        //! @note   描画の大きさは、次の ProcessMessages のあとに変わる。最小化している間は覚えておき、元に戻ったときに変える
         void SetBounds(const ScreenRect& bounds);
 
         //! ウィンドウのある画面のうち、タスクバーなどに隠れない四角を取得します。
@@ -402,6 +402,7 @@ namespace Tsukino::Core {
 
         std::vector<Tsukino::Input::InputEvent> m_inputQueue;    // フックから積まれた未処理の入力
 
+        ScreenRect m_pendingBounds;    // 最小化している間に頼まれた位置と大きさ（無ければ大きさ 0）
         void*               m_globalMouseWindow = nullptr;    // PC 全体のマウスボタンを受け取る、見えないウィンドウ（HWND）
         GlobalMouseCallback m_globalMouseCallback;            // PC 全体のマウスボタンの通知先
         void*                  m_globalKeyWindow = nullptr;    // PC 全体のキー入力を受け取る、見えないウィンドウ（HWND）
